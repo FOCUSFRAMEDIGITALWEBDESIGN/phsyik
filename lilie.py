@@ -89,10 +89,11 @@ class View:
 
     def point(self, x, y, z):
         y -= GROUND                      # Wiegen um den Boden als Drehpunkt
-        x, y, z = self.rot(x, y, z)
+        x, y = x * self.cs - y * self.ss, x * self.ss + y * self.cs
         y += GROUND
-        y -= self.ycenter * self.cp
-        return x, y, z
+        x, z = x * self.cyw + z * self.syw, -x * self.syw + z * self.cyw
+        y, z = y * self.cp + z * self.sp, -y * self.sp + z * self.cp
+        return x, y - self.ycenter, z
 
     def plot(self, x, y, z, inten, rgb):
         depth = z + self.D
@@ -294,7 +295,9 @@ def leaf_color(u, v, back, i, j, seed):
 
 
 # ---------------------------------------------------------------- Szene
-def render(t, cols, rows, text, color, caption):
+def render(t, cols, rows, text, color, caption, cam=None):
+    """cam: optional dict mit yaw, pitch, ycenter, zoom (fuer Standbilder)."""
+    cam = cam or {}
     if t < BUD_TIME:
         bloom = 0.0
     else:
@@ -304,11 +307,16 @@ def render(t, cols, rows, text, color, caption):
     yaw = 0.35 + t * 0.22
     pitch = 0.25 + 0.3 * bloom
     sway = 0.045 * math.sin(t * 1.4) * (1 - 0.6 * bloom)
+    yaw = cam.get("yaw", yaw)
+    pitch = cam.get("pitch", pitch)
     view = View(cols, rows, yaw, pitch, sway, text, color)
+    view.ycenter = cam.get("ycenter", view.ycenter)
+    view.K *= cam.get("zoom", 1.0)
 
     scale = view.K / view.D
-    nu = int(clamp(scale * 1.3, 36, 110))
-    nv = int(clamp(scale * 0.7, 14, 50))
+    detail = cam.get("detail", 1.0)
+    nu = int(clamp(scale * 1.3, 36, 110) * detail)
+    nv = int(clamp(scale * 0.7, 14, 50) * detail)
 
     # Stiel + Laubblaetter
     stem = [(0.04 * math.sin(s * 2.0), -s, 0.0) for s in [k * 0.1 for k in range(18)]]
@@ -316,8 +324,9 @@ def render(t, cols, rows, text, color, caption):
     tube(view, stem, 0.045, STEM, rings=12)
     blob(view, (0.0, -0.05, 0.0), 0.085, (120, 190, 90), n=8)   # Fruchtknoten
 
-    for k, (y0, phi, ln) in enumerate([(-0.7, 0.6, 0.8), (-1.0, 3.6, 0.9),
-                                       (-1.3, 2.1, 0.75)]):
+    leaves = [] if not cam.get("leaves", True) else [(-0.7, 0.6, 0.8), (-1.0, 3.6, 0.9),
+                                                     (-1.3, 2.1, 0.75)]
+    for k, (y0, phi, ln) in enumerate(leaves):
         blade(view, (0.0, y0, 0.0, 0.04), phi, ln, 0.1,
               lambda u: 0.45 + 1.1 * u ** 1.5, 0.35, 0.0,
               max(18, nu // 3), max(6, nv // 3), leaf_color, 100 + k)
