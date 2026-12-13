@@ -12,6 +12,7 @@ dann beginnt die naechste.
 Start:    python3 kunstwerk.py         (oder kunstwerk.bat / ./kunstwerk.sh)
 Optionen: --seed 42      immer dieselbe Abfolge
           --ohne-titel   keine Szenentitel einblenden
+          --spalten 200 --zeilen 60   Groesse erzwingen (z.B. auf dem iPad)
 Tasten:   N / Leertaste  naechste Szene     P  Pause     Q  Ende
 """
 
@@ -225,6 +226,10 @@ def main():
     ap.add_argument("--ohne-titel", action="store_true", help="keine Szenentitel")
     ap.add_argument("--fps", type=float, default=20.0)
     ap.add_argument("--no-color", action="store_true")
+    ap.add_argument("--spalten", type=int, default=0,
+                    help="Breite in Zeichen erzwingen (falls die Groesse falsch erkannt wird)")
+    ap.add_argument("--zeilen", type=int, default=0,
+                    help="Hoehe in Zeilen erzwingen")
     args = ap.parse_args()
 
     if os.name == "nt":
@@ -243,6 +248,7 @@ def main():
     keys = L.Keys()
     out.write("\x1b[?1049h\x1b[?25l\x1b[2J")
     last = time.time()
+    size = None
     try:
         while True:
             now = time.time()
@@ -263,6 +269,11 @@ def main():
                 sc = make_scene(rng, number)
                 t = 0.0
             cols, rows = shutil.get_terminal_size((100, 42))
+            cols = args.spalten or cols
+            rows = args.zeilen or rows
+            if (cols, rows) != size:          # Groesse geaendert -> Bildschirm leeren
+                out.write("\x1b[2J")
+                size = (cols, rows)
             view = render_scene(sc, t, cols, rows, not args.no_color,
                                 titles=not args.ohne_titel)
             out.write("\x1b[H" + view.frame())
