@@ -8,12 +8,19 @@ ASCII-Zeichen gerendert wird. Erst sieht man eine geschlossene Knospe,
 dann oeffnen sich die Blaetter und rollen sich zurueck wie bei einer
 echten Lilie.
 
-Start:      python3 lilie.py
-Optionen:   --loop          immer wieder von vorne aufbluehen
-            --text "lilie"  Flaechen mit einem Wort fuellen statt mit Zeichen
-            --speed 1.5     schneller/langsamer
-            --no-color      ohne Farben
-Beenden:    Strg+C
+Start:      python3 lilie.py          (oder start.bat / ./start.sh)
+Optionen:   --loop                  immer wieder von vorne aufbluehen
+            --farbe orange          rosa, weiss, orange, gelb, lila, rot
+            --wiese                 eine ganze Lilienwiese
+            --nachricht "Fuer dich" Text, der nach dem Aufbluehen erscheint
+            --text "lilie"          Flaechen mit einem Wort fuellen statt mit Zeichen
+            --speed 1.5             schneller/langsamer
+            --ohne-extras           ohne Schmetterling, Sterne und fallende Blaetter
+            --no-color              ohne Farben
+
+Tasten:     Pfeile links/rechts  drehen      Pfeile hoch/runter  kippen
+            + / -                zoomen      Leertaste           neu aufbluehen
+            F  Farbe wechseln    W  Wiese an/aus    P  Pause    H  Hilfe    Q  Ende
 """
 
 import argparse
@@ -79,6 +86,7 @@ class View:
         self.cols_rgb = [None] * (cols * rows)
         self.text = text
         self.color = color
+        self.px, self.pz, self.psc = 0.0, 0.0, 1.0   # Position/Groesse der aktuellen Pflanze
 
     def rot(self, x, y, z):
         """Rotation (ohne Verschiebung) Welt -> Kamera, auch fuer Normalen."""
@@ -88,7 +96,9 @@ class View:
         return x, y, z
 
     def point(self, x, y, z):
-        y -= GROUND                      # Wiegen um den Boden als Drehpunkt
+        x = x * self.psc + self.px
+        z = z * self.psc + self.pz
+        y = (y - GROUND) * self.psc      # Wiegen um den Boden als Drehpunkt
         x, y = x * self.cs - y * self.ss, x * self.ss + y * self.cs
         y += GROUND
         x, z = x * self.cyw + z * self.syw, -x * self.syw + z * self.cyw
@@ -115,6 +125,32 @@ class View:
                 self.cols_rgb[i] = (min(255, int(rgb[0] * k)),
                                     min(255, int(rgb[1] * k)),
                                     min(255, int(rgb[2] * k)))
+
+    def project(self, x, y, z):
+        """Kamera-Koordinaten -> (Spalte, Zeile, 1/Tiefe)."""
+        inv = 1.0 / max(0.1, z + self.D)
+        return (int(self.cols * 0.5 + 2.0 * self.K * x * inv + 0.5),
+                int(self.rows * 0.5 - self.K * y * inv + 0.5), inv)
+
+    def put(self, sx, sy, ch, rgb, inv=None, only_empty=False):
+        """Ein Zeichen direkt auf den Bildschirm setzen (Sprites, Text)."""
+        if 0 <= sx < self.cols and 0 <= sy < self.rows:
+            i = sy * self.cols + sx
+            if only_empty and self.chars[i] != " ":
+                return
+            if inv is not None:
+                if inv < self.zbuf[i]:
+                    return
+                self.zbuf[i] = inv
+            self.chars[i] = ch
+            self.cols_rgb[i] = tuple(int(clamp(c, 0, 255)) for c in rgb)
+
+    def write(self, sy, text, rgb):
+        """Text zentriert in Zeile sy schreiben."""
+        x0 = (self.cols - len(text)) // 2
+        for k, ch in enumerate(text):
+            if ch != " ":
+                self.put(x0 + k, sy, ch, rgb)
 
     def shade(self, nx, ny, nz):
         """Licht fuer eine (Kamera-)Normale. Gibt (Helligkeit, Rueckseite?) zurueck."""
@@ -148,6 +184,7 @@ class View:
             line.append(reset)
             out.append("".join(line))
         if caption:
+            caption = caption[: self.cols]
             pad = max(0, (self.cols - len(caption)) // 2)
             cap = " " * pad + caption
             cap = cap[: self.cols].ljust(self.cols)
@@ -264,25 +301,39 @@ def curve(r0, phi, length, alpha_fn, n=24, y0=0.0):
 
 
 # ---------------------------------------------------------------- Farben
-PINK_DEEP = (235, 55, 135)
-PINK_EDGE = (255, 215, 235)
-PINK_BACK = (245, 175, 205)
 THROAT = (200, 235, 120)
-SPOT = (140, 15, 70)
 BUD_GREEN = (150, 200, 110)
 LEAF = (70, 170, 80)
 STEM = (90, 180, 85)
 
+# Farbthemen: Mitte, Rand, Aussenseite, Sprenkel (None = keine)
+THEMES = {
+    "rosa":   {"deep": (235, 55, 135), "edge": (255, 215, 235), "back": (245, 175, 205),
+               "spot": (140, 15, 70)},
+    "weiss":  {"deep": (255, 240, 205), "edge": (255, 255, 255), "back": (225, 230, 225),
+               "spot": None},
+    "orange": {"deep": (255, 105, 20), "edge": (255, 175, 70), "back": (240, 140, 60),
+               "spot": (70, 20, 10)},
+    "gelb":   {"deep": (255, 195, 30), "edge": (255, 240, 150), "back": (240, 210, 110),
+               "spot": (170, 90, 20)},
+    "lila":   {"deep": (165, 60, 225), "edge": (235, 205, 255), "back": (200, 160, 235),
+               "spot": (80, 10, 110)},
+    "rot":    {"deep": (215, 20, 40), "edge": (255, 120, 120), "back": (220, 90, 100),
+               "spot": (90, 0, 20)},
+}
+THEME_NAMES = list(THEMES)
 
-def petal_color(bloom):
+
+def petal_color(bloom, th):
     def fn(u, v, back, i, j, seed):
         if back:
-            c = mix(PINK_BACK, PINK_EDGE, abs(v) ** 1.5)
+            c = mix(th["back"], th["edge"], abs(v) ** 1.5)
         else:
-            c = mix(PINK_DEEP, PINK_EDGE, clamp(abs(v) ** 1.3 + max(0, u - 0.75) * 1.2))
+            c = mix(th["deep"], th["edge"], clamp(abs(v) ** 1.3 + max(0, u - 0.75) * 1.2))
             # Lilien-Sprenkel auf der Innenseite
-            if 0.12 < u < 0.6 and abs(v) < 0.6 and rnd(seed, i, j) < 0.07 * bloom:
-                c = SPOT
+            if (th["spot"] and 0.12 < u < 0.6 and abs(v) < 0.6
+                    and rnd(seed, i, j) < 0.07 * bloom):
+                c = th["spot"]
         if u < 0.2:                                    # gruener Schlund
             c = mix(THROAT, c, u / 0.2)
         return mix(BUD_GREEN, c, clamp(0.25 + bloom * 0.9))
@@ -294,29 +345,14 @@ def leaf_color(u, v, back, i, j, seed):
     return mix(c, (60, 140, 70), 0.3) if back else c
 
 
-# ---------------------------------------------------------------- Szene
-def render(t, cols, rows, text, color, caption, cam=None):
-    """cam: optional dict mit yaw, pitch, ycenter, zoom (fuer Standbilder)."""
-    cam = cam or {}
-    if t < BUD_TIME:
-        bloom = 0.0
-    else:
-        bloom = smoothstep((t - BUD_TIME) / BLOOM_TIME)
+def bloom_at(t):
+    return 0.0 if t < BUD_TIME else smoothstep((t - BUD_TIME) / BLOOM_TIME)
+
+
+# ---------------------------------------------------------------- Pflanze
+def draw_plant(view, t, th, nu, nv, leaves=True):
+    bloom = bloom_at(t)
     breathe = math.sin(t * 1.1) * 0.04 * bloom
-
-    yaw = 0.35 + t * 0.22
-    pitch = 0.25 + 0.3 * bloom
-    sway = 0.045 * math.sin(t * 1.4) * (1 - 0.6 * bloom)
-    yaw = cam.get("yaw", yaw)
-    pitch = cam.get("pitch", pitch)
-    view = View(cols, rows, yaw, pitch, sway, text, color)
-    view.ycenter = cam.get("ycenter", view.ycenter)
-    view.K *= cam.get("zoom", 1.0)
-
-    scale = view.K / view.D
-    detail = cam.get("detail", 1.0)
-    nu = int(clamp(scale * 1.3, 36, 110) * detail)
-    nv = int(clamp(scale * 0.7, 14, 50) * detail)
 
     # Stiel + Laubblaetter
     stem = [(0.04 * math.sin(s * 2.0), -s, 0.0) for s in [k * 0.1 for k in range(18)]]
@@ -324,12 +360,12 @@ def render(t, cols, rows, text, color, caption, cam=None):
     tube(view, stem, 0.045, STEM, rings=12)
     blob(view, (0.0, -0.05, 0.0), 0.085, (120, 190, 90), n=8)   # Fruchtknoten
 
-    leaves = [] if not cam.get("leaves", True) else [(-0.7, 0.6, 0.8), (-1.0, 3.6, 0.9),
-                                                     (-1.3, 2.1, 0.75)]
-    for k, (y0, phi, ln) in enumerate(leaves):
-        blade(view, (0.0, y0, 0.0, 0.04), phi, ln, 0.1,
-              lambda u: 0.45 + 1.1 * u ** 1.5, 0.35, 0.0,
-              max(18, nu // 3), max(6, nv // 3), leaf_color, 100 + k)
+    if leaves:
+        for k, (y0, phi, ln) in enumerate([(-0.7, 0.6, 0.8), (-1.0, 3.6, 0.9),
+                                           (-1.3, 2.1, 0.75)]):
+            blade(view, (0.0, y0, 0.0, 0.04), phi, ln, 0.1,
+                  lambda u: 0.45 + 1.1 * u ** 1.5, 0.35, 0.0,
+                  max(18, nu // 3), max(6, nv // 3), leaf_color, 100 + k)
 
     # Staubblaetter + Stempel (wachsen mit dem Aufbluehen heraus)
     flen = lerp(0.55, 0.85, bloom)
@@ -338,14 +374,13 @@ def render(t, cols, rows, text, color, caption, cam=None):
         spread = lerp(0.05, 0.3, bloom) + 0.03 * math.sin(k * 2.3)
         pts = curve(0.02, phi, flen, lambda u, s=spread: s + 0.3 * u * bloom, n=20)
         tube(view, pts, 0.011, (215, 235, 195), rings=6)
-        tip = pts[-1]
-        blob(view, tip, 0.045, (190, 80, 30), n=5)
+        blob(view, pts[-1], 0.045, (190, 80, 30), n=5)
     pts = curve(0.0, 0.3, lerp(0.6, 0.85, bloom), lambda u: 0.06 + 0.18 * u * bloom, n=20)
     tube(view, pts, 0.018, (190, 225, 150), rings=7)
     blob(view, pts[-1], 0.045, (160, 210, 110), n=6)
 
     # Bluetenblaetter: 3 aeussere, 3 innere (die inneren oeffnen etwas spaeter)
-    col = petal_color(bloom)
+    col = petal_color(bloom, th)
     for k in range(6):
         inner = k % 2 == 1
         phi = k * math.pi / 3 + (0.0 if inner else 0.05)
@@ -367,18 +402,213 @@ def render(t, cols, rows, text, color, caption, cam=None):
         wave = (0.035 if inner else 0.02) * b
         blade(view, (0.0, 0.0, 0.0, 0.05), phi, length, width, alpha, cup, wave,
               nu, nv, col, k)
+    return bloom
 
-    # ein paar Pollenfunken, wenn die Bluete offen ist
-    if bloom > 0.85 and color is not None:
-        fade = (bloom - 0.85) / 0.15
-        for k in range(10):
-            ph = rnd(k, 7) * 6.283 + t * (0.2 + rnd(k, 3) * 0.3)
-            rr = 0.6 + rnd(k, 1) * 1.1
-            yy = 0.2 + ((rnd(k, 9) + t * 0.05 * (1 + rnd(k, 2))) % 1.0) * 1.4
-            x, y, z = view.point(rr * math.cos(ph), yy, rr * math.sin(ph))
-            view.plot(x, y, z, 0.0, (255 * fade, 200 * fade, 160 * fade))
+
+# ---------------------------------------------------------------- Extras
+FULL = BUD_TIME + BLOOM_TIME          # ab hier ist die Bluete ganz offen
+
+
+def pollen(view, t, bloom):
+    if bloom < 0.85:
+        return
+    fade = (bloom - 0.85) / 0.15
+    for k in range(10):
+        ph = rnd(k, 7) * 6.283 + t * (0.2 + rnd(k, 3) * 0.3)
+        rr = 0.6 + rnd(k, 1) * 1.1
+        yy = 0.2 + ((rnd(k, 9) + t * 0.05 * (1 + rnd(k, 2))) % 1.0) * 1.4
+        x, y, z = view.point(rr * math.cos(ph), yy, rr * math.sin(ph))
+        view.plot(x, y, z, 0.0, (255 * fade, 200 * fade, 160 * fade))
+
+
+def falling_petals(view, t, th):
+    """Nach dem Aufbluehen loesen sich ab und zu Bluetenblaetter und segeln herab."""
+    start, every, life = FULL + 1.5, 2.6, 9.0
+    if t < start:
+        return
+    now = int((t - start) / every)
+    col = petal_color(1.0, th)
+    for k in range(max(0, now - 4), now + 1):
+        age = t - (start + k * every)
+        if age < 0 or age > life:
+            continue
+        ph0 = rnd(k, 11) * 2 * math.pi
+        r0 = 0.9 + 0.35 * rnd(k, 12)
+        fall = 0.3 + 0.12 * rnd(k, 13)
+        y = 0.45 - fall * age
+        landed = y < GROUND + 0.03
+        if landed:
+            age_l = (0.45 - GROUND - 0.03) / fall
+            y = GROUND + 0.03
+        else:
+            age_l = age
+        x = r0 * math.cos(ph0) + 0.3 * math.sin(age_l * 1.3 + k) + 0.06 * age_l
+        z = r0 * math.sin(ph0) + 0.25 * math.cos(age_l * 1.1 + k)
+        spin = ph0 + age_l * 1.6
+        tumble = 1.57 if landed else 1.1 + 0.9 * math.sin(age_l * 2.2 + k)
+        blade(view, (x, y, z, 0.0), spin, 0.32, 0.11,
+              lambda u, a=tumble: a + 0.5 * u, 0.4, 0.0, 10, 4, col, 50 + k)
+
+
+BUTTERFLY = [
+    [r"\\ //", r" )o( ", r"// \\"],      # Fluegel offen
+    [r" \ / ", r" )o( ", r" / \ "],      # Fluegel halb
+    [r"  |  ", r" |o| ", r"  |  "],      # Fluegel zu
+]
+
+
+def butterfly(view, t):
+    """Ein Schmetterling fliegt heran und kreist um die Bluete."""
+    t0 = FULL - 1.0
+    if t < t0:
+        return
+    a = t * 0.55
+    r = 1.35 + 4.0 * max(0.0, 1.0 - (t - t0) / 4.0)
+    x, y, z = view.point(r * math.cos(a), 0.75 + 0.35 * math.sin(t * 0.9), r * math.sin(a))
+    sx, sy, inv = view.project(x, y, z)
+    frame = BUTTERFLY[[0, 1, 2, 1][int(t * 10) % 4]]
+    for dy, line in enumerate(frame):
+        for dx, ch in enumerate(line):
+            if ch != " ":
+                rgb = (255, 225, 170) if ch in "o" else (110, 190, 255) if dy != 1 else (80, 150, 240)
+                view.put(sx - 2 + dx, sy - 1 + dy, ch, rgb, inv + 0.02)
+
+
+def stars(view, t, amount):
+    """Funkelnder Sternenhimmel / Gluehwuermchen im Hintergrund."""
+    if amount <= 0:
+        return
+    n = int(view.cols * view.rows / 90)
+    for k in range(n):
+        sx = int(rnd(k, 21) * view.cols)
+        sy = int(rnd(k, 22) * view.rows)
+        tw = 0.5 + 0.5 * math.sin(t * (0.8 + 2.0 * rnd(k, 23)) + k * 7.0)
+        b = tw * amount
+        if b < 0.15:
+            continue
+        ch = "*" if b > 0.85 else "+" if b > 0.6 else "." if b > 0.3 else "·"
+        warm = rnd(k, 24) < 0.25          # ein paar warme Gluehwuermchen
+        rgb = (255 * b, 220 * b, 120 * b) if warm else (170 * b, 180 * b, 255 * b)
+        view.put(sx, sy, ch, rgb, only_empty=True)
+
+
+def message(view, t, text, th):
+    """Persoenliche Nachricht, die nach dem Aufbluehen erscheint (Schreibmaschine)."""
+    if not text or t < FULL - 0.5:
+        return
+    n = int((t - (FULL - 0.5)) * 10)
+    shown = " ".join(text)[: n]
+    pulse = 0.75 + 0.25 * math.sin(t * 2.5)
+    rgb = tuple(c * pulse for c in mix(th["deep"], (255, 255, 255), 0.35))
+    view.write(1, shown, rgb)
+
+
+# ---------------------------------------------------------------- Szene
+def render(t, cols, rows, text, color, caption, cam=None, opts=None):
+    """cam: optional yaw, pitch, pitch_off, ycenter, zoom, detail, leaves.
+    opts: theme, extras, wiese, message."""
+    cam = cam or {}
+    opts = opts or {}
+    theme = opts.get("theme", "rosa")
+    th = THEMES[theme]
+    extras = opts.get("extras", True)
+    wiese = opts.get("wiese", False)
+
+    bloom = bloom_at(t)
+    yaw = cam.get("yaw", 0.35 + t * 0.22)
+    pitch = cam.get("pitch", 0.25 + 0.3 * bloom + cam.get("pitch_off", 0.0))
+    sway = 0.045 * math.sin(t * 1.4) * (1 - 0.6 * bloom)
+    view = View(cols, rows, yaw, pitch, sway, text, color)
+    view.ycenter = cam.get("ycenter", view.ycenter)
+    view.K *= cam.get("zoom", 1.0) * (0.5 if wiese else 1.0)
+
+    scale = view.K / view.D
+    detail = cam.get("detail", 1.0)
+    nu = int(clamp(scale * 1.3, 36, 110) * detail)
+    nv = int(clamp(scale * 0.7, 14, 50) * detail)
+
+    if wiese:
+        # mehrere Lilien in verschiedenen Farben, die nacheinander aufbluehen
+        idx = THEME_NAMES.index(theme)
+        plants = [(0.0, 0.0, 1.0, 0.0, idx),
+                  (-2.6, 1.3, 0.85, 1.5, idx + 2),
+                  (2.5, 1.1, 0.9, 3.0, idx + 3),
+                  (-1.5, -2.0, 0.7, 4.2, idx + 1),
+                  (1.7, -1.9, 0.75, 2.2, idx + 4)]
+        for px, pz, sc, delay, ti in plants:
+            view.px, view.pz, view.psc = px, pz, sc
+            tt = max(0.0, t - delay)
+            draw_plant(view, tt, THEMES[THEME_NAMES[ti % len(THEME_NAMES)]],
+                       int(nu * sc * 0.8), int(nv * sc * 0.8), cam.get("leaves", True))
+        view.px, view.pz, view.psc = 0.0, 0.0, 1.0
+    else:
+        draw_plant(view, t, th, nu, nv, cam.get("leaves", True))
+
+    if extras:
+        pollen(view, t, bloom)
+        falling_petals(view, t, th)
+        butterfly(view, t)
+        stars(view, t, 0.25 + 0.75 * bloom)
+    message(view, t, opts.get("message", ""), th)
 
     return view.frame(caption)
+
+
+# ---------------------------------------------------------------- Tastatur
+class Keys:
+    """Liest Tasten ohne Enter (Windows und Linux/macOS)."""
+
+    def __init__(self):
+        self.ok = sys.stdin.isatty()
+        self.old = None
+        if self.ok and os.name != "nt":
+            import termios
+            import tty
+            self.fd = sys.stdin.fileno()
+            self.old = termios.tcgetattr(self.fd)
+            tty.setcbreak(self.fd)
+
+    def close(self):
+        if self.old is not None:
+            import termios
+            termios.tcsetattr(self.fd, termios.TCSADRAIN, self.old)
+
+    def read(self):
+        keys = []
+        if not self.ok:
+            return keys
+        if os.name == "nt":
+            import msvcrt
+            while msvcrt.kbhit():
+                ch = msvcrt.getwch()
+                if ch in ("\x00", "\xe0"):
+                    keys.append({"H": "up", "P": "down", "K": "left", "M": "right"}
+                                .get(msvcrt.getwch(), ""))
+                else:
+                    keys.append(ch)
+            return keys
+        import select
+        data = ""
+        while select.select([sys.stdin], [], [], 0)[0]:
+            c = os.read(self.fd, 64).decode("utf-8", "ignore")
+            if not c:
+                break
+            data += c
+        arrows = {"\x1b[A": "up", "\x1b[B": "down", "\x1b[C": "right", "\x1b[D": "left",
+                  "\x1bOA": "up", "\x1bOB": "down", "\x1bOC": "right", "\x1bOD": "left"}
+        i = 0
+        while i < len(data):
+            seq = data[i:i + 3]
+            if seq in arrows:
+                keys.append(arrows[seq])
+                i += 3
+            else:
+                keys.append(data[i])
+                i += 1
+        return keys
+
+
+HELP = "←→ drehen  ↑↓ kippen  +/- zoom  Leertaste neu  F farbe  W wiese  P pause  H hilfe  Q ende"
 
 
 # ---------------------------------------------------------------- Hauptprogramm
@@ -387,41 +617,96 @@ def main():
     ap.add_argument("--loop", action="store_true", help="Aufbluehen in Dauerschleife")
     ap.add_argument("--speed", type=float, default=1.0, help="Geschwindigkeit (Standard 1.0)")
     ap.add_argument("--text", default="", help="Flaechen mit diesem Wort fuellen")
+    ap.add_argument("--farbe", default="rosa", choices=THEME_NAMES, help="Farbe der Lilie")
+    ap.add_argument("--wiese", action="store_true", help="eine ganze Lilienwiese")
+    ap.add_argument("--nachricht", default="", help='z.B. --nachricht "Fuer dich"')
+    ap.add_argument("--ohne-extras", action="store_true",
+                    help="ohne Schmetterling, Sterne und fallende Blaetter")
     ap.add_argument("--no-color", action="store_true", help="ohne Farben")
     ap.add_argument("--fps", type=float, default=24.0)
     ap.add_argument("--snapshot", type=float, metavar="SEK",
                     help="nur ein Einzelbild zum Zeitpunkt SEK ausgeben")
     args = ap.parse_args()
 
-    text = args.text.replace(" ", ".")
-    color = not args.no_color
-    caption = "a lily that blooms in the terminal."
-
     if os.name == "nt":
         os.system("")   # ANSI-Farben unter Windows aktivieren
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+
+    text = args.text.replace(" ", ".")
+    color = not args.no_color
+    opts = {"theme": args.farbe, "wiese": args.wiese, "message": args.nachricht,
+            "extras": not args.ohne_extras}
 
     if args.snapshot is not None:
         cols, rows = shutil.get_terminal_size((100, 42))
-        print(render(args.snapshot, cols, rows - 2, text, color, caption))
+        print(render(args.snapshot, cols, rows - 2, text, color, "", opts=opts))
         return
 
     out = sys.stdout
+    keys = Keys()
     out.write("\x1b[?1049h\x1b[?25l\x1b[2J")
+    t, spin = 0.0, 0.0
+    yaw_off, pitch_off, zoom = 0.0, 0.0, 1.0
+    paused, show_help, help_touched, runtime = False, True, False, 0.0
+    last = time.time()
     try:
-        start = time.time()
         while True:
-            t0 = time.time()
-            t = (t0 - start) * args.speed
-            if args.loop:
-                t %= CYCLE
+            now = time.time()
+            dt = min(0.2, now - last) * args.speed
+            last = now
+
+            for k in keys.read():
+                if k in ("q", "Q", "\x1b"):
+                    raise KeyboardInterrupt
+                elif k == "left":
+                    yaw_off -= 0.2
+                elif k == "right":
+                    yaw_off += 0.2
+                elif k == "up":
+                    pitch_off = clamp(pitch_off + 0.1, -0.5, 0.9)
+                elif k == "down":
+                    pitch_off = clamp(pitch_off - 0.1, -0.5, 0.9)
+                elif k in ("+", "="):
+                    zoom = clamp(zoom * 1.12, 0.4, 3.0)
+                elif k in ("-", "_"):
+                    zoom = clamp(zoom / 1.12, 0.4, 3.0)
+                elif k == " ":
+                    t = 0.0
+                elif k in ("f", "F"):
+                    i = THEME_NAMES.index(opts["theme"])
+                    opts["theme"] = THEME_NAMES[(i + 1) % len(THEME_NAMES)]
+                elif k in ("w", "W"):
+                    opts["wiese"] = not opts["wiese"]
+                    t = 0.0
+                elif k in ("p", "P"):
+                    paused = not paused
+                elif k in ("h", "H"):
+                    show_help = not show_help
+                    help_touched = True
+
+            t += dt
+            if not paused:
+                spin += dt * 0.22
+            if args.loop and t > CYCLE + (5.0 if opts["wiese"] else 0.0):
+                t = 0.0
+
             cols, rows = shutil.get_terminal_size((100, 42))
-            out.write("\x1b[H" + render(t, cols, rows - 1, text, color, caption))
+            runtime += dt
+            if not help_touched and runtime > 8.0:   # Hilfe nach 8 s ausblenden
+                show_help = False
+            caption = HELP if show_help else "a lily that blooms in the terminal.  (H = hilfe)"
+            cam = {"yaw": 0.35 + spin + yaw_off, "pitch_off": pitch_off, "zoom": zoom}
+            frame = render(t, cols, rows - 1, text, color, caption, cam=cam, opts=opts)
+            out.write("\x1b[H" + frame)
             out.flush()
-            dt = time.time() - t0
-            time.sleep(max(0.0, 1.0 / args.fps - dt))
+            time.sleep(max(0.0, 1.0 / args.fps - (time.time() - now)))
     except KeyboardInterrupt:
         pass
     finally:
+        keys.close()
         out.write("\x1b[0m\x1b[?25h\x1b[?1049l")
         out.flush()
 

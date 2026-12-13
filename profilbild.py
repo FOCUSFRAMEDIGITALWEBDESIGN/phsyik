@@ -36,13 +36,15 @@ def main():
     ap.add_argument("--size", type=int, default=1080)
     ap.add_argument("--out", default="lilie-profilbild.png")
     ap.add_argument("--text", default="")
+    ap.add_argument("--farbe", default="rosa", choices=lilie.THEME_NAMES)
     ap.add_argument("--rows", type=int, default=90, help="Detailgrad (Zeilen)")
     args = ap.parse_args()
 
     rows = args.rows
     cols = rows * 2                       # Zeichen sind etwa doppelt so hoch wie breit
     cam = {"yaw": 0.55, "pitch": 0.9, "ycenter": 0.25, "zoom": 1.2, "detail": 3.0, "leaves": False}
-    frame = lilie.render(14.0, cols, rows, args.text, True, "", cam=cam)
+    frame = lilie.render(14.0, cols, rows, args.text, True, "", cam=cam,
+                         opts={"theme": args.farbe, "extras": False})
 
     S = args.size * 2                     # erst doppelt so gross, dann verkleinern (glatter)
     cell_h = S / rows
