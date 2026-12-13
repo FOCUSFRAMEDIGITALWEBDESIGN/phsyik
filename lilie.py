@@ -578,11 +578,14 @@ class Keys:
         self.ok = sys.stdin.isatty()
         self.old = None
         if self.ok and os.name != "nt":
-            import termios
-            import tty
-            self.fd = sys.stdin.fileno()
-            self.old = termios.tcgetattr(self.fd)
-            tty.setcbreak(self.fd)
+            try:                         # manche Tablet-Apps koennen das nicht
+                import termios
+                import tty
+                self.fd = sys.stdin.fileno()
+                self.old = termios.tcgetattr(self.fd)
+                tty.setcbreak(self.fd)
+            except Exception:
+                self.ok = False
 
     def close(self):
         if self.old is not None:
@@ -605,11 +608,17 @@ class Keys:
             return keys
         import select
         data = ""
-        while select.select([sys.stdin], [], [], 0)[0]:
+        try:
+            ready = select.select([sys.stdin], [], [], 0)[0]
+        except Exception:
+            self.ok = False
+            return keys
+        while ready:
             c = os.read(self.fd, 64).decode("utf-8", "ignore")
             if not c:
                 break
             data += c
+            ready = select.select([sys.stdin], [], [], 0)[0]
         arrows = {"\x1b[A": "up", "\x1b[B": "down", "\x1b[C": "right", "\x1b[D": "left",
                   "\x1bOA": "up", "\x1bOB": "down", "\x1bOC": "right", "\x1bOD": "left"}
         i = 0
