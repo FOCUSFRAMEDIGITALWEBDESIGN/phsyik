@@ -87,6 +87,7 @@ class View:
         self.text = text
         self.color = color
         self.px, self.pz, self.psc = 0.0, 0.0, 1.0   # Position/Groesse der aktuellen Pflanze
+        self.fade = 1.0                               # Helligkeit (Ein-/Ausblenden)
 
     def rot(self, x, y, z):
         """Rotation (ohne Verschiebung) Welt -> Kamera, auch fuer Normalen."""
@@ -176,6 +177,9 @@ class View:
                 if self.color:
                     rgb = self.cols_rgb[base + c]
                     if rgb is not None:
+                        if self.fade < 1.0:
+                            rgb = (int(rgb[0] * self.fade), int(rgb[1] * self.fade),
+                                   int(rgb[2] * self.fade))
                         q = (rgb[0] & 0xF8, rgb[1] & 0xF8, rgb[2] & 0xF8)
                         if q != last:
                             line.append("\x1b[38;2;%d;%d;%dm" % q)
@@ -345,12 +349,23 @@ def leaf_color(u, v, back, i, j, seed):
     return mix(c, (60, 140, 70), 0.3) if back else c
 
 
+WILT_BROWN = (125, 90, 55)
+
+
+def wilted(fn, wilt):
+    """Farbfunktion, die mit dem Verwelken braun und blass wird."""
+    if wilt <= 0:
+        return fn
+    return lambda *a: mix(fn(*a), WILT_BROWN, wilt * 0.75)
+
+
 def bloom_at(t):
     return 0.0 if t < BUD_TIME else smoothstep((t - BUD_TIME) / BLOOM_TIME)
 
 
 # ---------------------------------------------------------------- Pflanze
-def draw_plant(view, t, th, nu, nv, leaves=True):
+def draw_plant(view, t, th, nu, nv, leaves=True, wilt=0.0):
+    """wilt: 0 = frisch, 1 = verwelkt (Blaetter haengen, Farbe wird braun)."""
     bloom = bloom_at(t)
     breathe = math.sin(t * 1.1) * 0.04 * bloom
 
@@ -365,13 +380,13 @@ def draw_plant(view, t, th, nu, nv, leaves=True):
                                            (-1.3, 2.1, 0.75)]):
             blade(view, (0.0, y0, 0.0, 0.04), phi, ln, 0.1,
                   lambda u: 0.45 + 1.1 * u ** 1.5, 0.35, 0.0,
-                  max(18, nu // 3), max(6, nv // 3), leaf_color, 100 + k)
+                  max(18, nu // 3), max(6, nv // 3), wilted(leaf_color, wilt * 0.6), 100 + k)
 
     # Staubblaetter + Stempel (wachsen mit dem Aufbluehen heraus)
     flen = lerp(0.55, 0.85, bloom)
     for k in range(6):
         phi = math.pi / 6 + k * math.pi / 3
-        spread = lerp(0.05, 0.3, bloom) + 0.03 * math.sin(k * 2.3)
+        spread = lerp(0.05, 0.3, bloom) + 0.03 * math.sin(k * 2.3) + 0.9 * wilt
         pts = curve(0.02, phi, flen, lambda u, s=spread: s + 0.3 * u * bloom, n=20)
         tube(view, pts, 0.011, (215, 235, 195), rings=6)
         blob(view, pts[-1], 0.045, (190, 80, 30), n=5)
@@ -380,7 +395,7 @@ def draw_plant(view, t, th, nu, nv, leaves=True):
     blob(view, pts[-1], 0.045, (160, 210, 110), n=6)
 
     # Bluetenblaetter: 3 aeussere, 3 innere (die inneren oeffnen etwas spaeter)
-    col = petal_color(bloom, th)
+    col = wilted(petal_color(bloom, th), wilt)
     for k in range(6):
         inner = k % 2 == 1
         phi = k * math.pi / 3 + (0.0 if inner else 0.05)
@@ -394,9 +409,9 @@ def draw_plant(view, t, th, nu, nv, leaves=True):
         bud_a = lambda u: 0.52 - 1.12 * u
 
         def alpha(u, b=b, open_a=open_a, bud_a=bud_a, j=jitter):
-            return lerp(bud_a(u), open_a(u) + j + breathe * u, b)
+            return lerp(bud_a(u), open_a(u) + j + breathe * u, b) + wilt * (0.5 + 1.3 * u)
 
-        length = (1.32 if inner else 1.25) * lerp(0.82, 1.0, b)
+        length = (1.32 if inner else 1.25) * lerp(0.82, 1.0, b) * (1 - 0.2 * wilt)
         width = (0.36 if inner else 0.3) * lerp(0.62, 1.0, b)
         cup = lerp(0.9, 0.3, b)
         wave = (0.035 if inner else 0.02) * b
@@ -457,24 +472,25 @@ BUTTERFLY = [
 ]
 
 
-def butterfly(view, t):
+def butterfly(view, t, phase=0.0, wings=((110, 190, 255), (80, 150, 240))):
     """Ein Schmetterling fliegt heran und kreist um die Bluete."""
     t0 = FULL - 1.0
     if t < t0:
         return
-    a = t * 0.55
-    r = 1.35 + 4.0 * max(0.0, 1.0 - (t - t0) / 4.0)
-    x, y, z = view.point(r * math.cos(a), 0.75 + 0.35 * math.sin(t * 0.9), r * math.sin(a))
+    a = t * 0.55 + phase
+    r = 1.35 + 0.25 * math.sin(phase * 3) + 4.0 * max(0.0, 1.0 - (t - t0) / 4.0)
+    h = 0.75 + 0.35 * math.sin(t * 0.9 + phase)
+    x, y, z = view.point(r * math.cos(a), h, r * math.sin(a))
     sx, sy, inv = view.project(x, y, z)
     frame = BUTTERFLY[[0, 1, 2, 1][int(t * 10) % 4]]
     for dy, line in enumerate(frame):
         for dx, ch in enumerate(line):
             if ch != " ":
-                rgb = (255, 225, 170) if ch in "o" else (110, 190, 255) if dy != 1 else (80, 150, 240)
+                rgb = (255, 225, 170) if ch in "o" else wings[0] if dy != 1 else wings[1]
                 view.put(sx - 2 + dx, sy - 1 + dy, ch, rgb, inv + 0.02)
 
 
-def stars(view, t, amount):
+def stars(view, t, amount, warm_ratio=0.25):
     """Funkelnder Sternenhimmel / Gluehwuermchen im Hintergrund."""
     if amount <= 0:
         return
@@ -487,7 +503,7 @@ def stars(view, t, amount):
         if b < 0.15:
             continue
         ch = "*" if b > 0.85 else "+" if b > 0.6 else "." if b > 0.3 else "·"
-        warm = rnd(k, 24) < 0.25          # ein paar warme Gluehwuermchen
+        warm = rnd(k, 24) < warm_ratio          # ein paar warme Gluehwuermchen
         rgb = (255 * b, 220 * b, 120 * b) if warm else (170 * b, 180 * b, 255 * b)
         view.put(sx, sy, ch, rgb, only_empty=True)
 
