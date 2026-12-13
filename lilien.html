@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#000000">
+<title>Lilien Kunstwerk</title>
+<meta name="claude:search" content="Ein endloses, zufälliges ASCII-Kunstwerk: 3D-Lilien aus leuchtenden Textzeichen blühen auf, verwelken und wechseln die Szene. Läuft von selbst im Vollbild wie ein lebendes Bild an der Wand, mit Glow, Sternen, Glühwürmchen, Blütenregen und Schmetterlingen. Ähnlich wie Terminal-ASCII-Animationen und Generative Art.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:manipulation}
+canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+#ui{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:8px;transition:opacity .8s;font:600 15px/1 system-ui,sans-serif}
+#ui.hide{opacity:0;pointer-events:none}
+#ui button{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid #ffffff33;background:#ffffff14;color:#f3d6e6;font:inherit;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#ui button:focus-visible{outline:2px solid #ff8fc6;outline-offset:2px}
+#hint{position:fixed;left:0;right:0;top:calc(14px + env(safe-area-inset-top));text-align:center;color:#a8889c;font:500 14px/1.4 system-ui,sans-serif;transition:opacity 1.2s;pointer-events:none}
+#hint.hide{opacity:0}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="Animierte ASCII-Lilien"></canvas>
+<div id="hint">Tippen zeigt die Knöpfe · läuft von selbst endlos weiter</div>
+<div id="ui">
+  <button id="bNext" type="button">Nächste Szene</button>
+  <button id="bPause" type="button">Pause</button>
+  <button id="bFull" type="button">Vollbild</button>
+</div>
+<script>
+{
+// ------------------------------------------------------------ Helfer
+const RAMP = ".,:;-=+*#%@";
+const RAMPN = RAMP.length;
+let LIGHT = [-0.45, 0.65, -0.62];
+{ const l = Math.hypot(...LIGHT); LIGHT = LIGHT.map(c => c / l); }
+const BUD_TIME = 2.5, BLOOM_TIME = 7.0, GROUND = -1.7, FULL = BUD_TIME + BLOOM_TIME;
+const FADE_IN = 1.5, FADE_OUT = 2.5, WILT = 5.0;
+const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
+const smooth = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const lerp = (a, b, t) => a + (b - a) * t;
+const mix = (c1, c2, t) => [lerp(c1[0], c2[0], t), lerp(c1[1], c2[1], t), lerp(c1[2], c2[2], t)];
+function rnd(...keys) {
+  let x = 2166136261;
+  for (const k of keys) x = Math.imul((x ^ (k | 0)) >>> 0, 16777619) >>> 0;
+  x ^= x >>> 13; x = Math.imul(x, 1274126177) >>> 0; x ^= x >>> 16;
+  return (x >>> 0) / 4294967296;
+}
+const rand = (a, b) => a + Math.random() * (b - a);
+const choice = arr => arr[Math.floor(Math.random() * arr.length)];
+
+// ------------------------------------------------------------ Kamera + Raster
+class View {
+  constructor(cols, rows, yaw, pitch, sway) {
+    this.cols = cols; this.rows = rows;
+    this.cyw = Math.cos(yaw); this.syw = Math.sin(yaw);
+    this.cp = Math.cos(pitch); this.sp = Math.sin(pitch);
+    this.cs = Math.cos(sway); this.ss = Math.sin(sway);
+    this.D = 6.0; this.ycenter = -0.15;
+    this.K = this.D * Math.min(cols * 0.96 / 6.4, rows * 0.96 / 3.2);
+    const n = cols * rows;
+    this.zbuf = new Float32Array(n);
+    this.ch = new Int16Array(n).fill(-1);     // -1 = leer, sonst Zeichencode
+    this.col = new Uint8ClampedArray(n * 3);
+    this.px = 0; this.pz = 0; this.psc = 1; this.fade = 1;
+    this.back = false;
+  }
+  rot(x, y, z) {
+    let a = x * this.cs - y * this.ss; y = x * this.ss + y * this.cs; x = a;
+    a = x * this.cyw + z * this.syw; z = -x * this.syw + z * this.cyw; x = a;
+    a = y * this.cp + z * this.sp; z = -y * this.sp + z * this.cp; y = a;
+    return [x, y, z];
+  }
+  point(x, y, z) {
+    x = x * this.psc + this.px; z = z * this.psc + this.pz;
+    y = (y - GROUND) * this.psc;
+    let a = x * this.cs - y * this.ss; y = x * this.ss + y * this.cs; x = a;
+    y += GROUND;
+    a = x * this.cyw + z * this.syw; z = -x * this.syw + z * this.cyw; x = a;
+    a = y * this.cp + z * this.sp; z = -y * this.sp + z * this.cp; y = a;
+    return [x, y - this.ycenter, z];
+  }
+  plot(x, y, z, inten, rgb) {
+    const depth = z + this.D;
+    if (depth <= 0.1) return;
+    const inv = 1 / depth;
+    const sx = Math.floor(this.cols * 0.5 + 2 * this.K * x * inv + 0.5);
+    const sy = Math.floor(this.rows * 0.5 - this.K * y * inv + 0.5);
+    if (sx < 0 || sx >= this.cols || sy < 0 || sy >= this.rows) return;
+    const i = sy * this.cols + sx;
+    if (inv <= this.zbuf[i]) return;
+    this.zbuf[i] = inv;
+    inten = clamp(inten);
+    this.ch[i] = RAMP.charCodeAt(Math.floor(inten * (RAMPN - 1) + 0.5));
+    const k = 0.28 + 0.85 * inten;
+    this.col[i * 3] = rgb[0] * k; this.col[i * 3 + 1] = rgb[1] * k; this.col[i * 3 + 2] = rgb[2] * k;
+  }
+  project(x, y, z) {
+    const inv = 1 / Math.max(0.1, z + this.D);
+    return [Math.floor(this.cols * 0.5 + 2 * this.K * x * inv + 0.5),
+            Math.floor(this.rows * 0.5 - this.K * y * inv + 0.5), inv];
+  }
+  put(sx, sy, c, rgb, inv = null, onlyEmpty = false) {
+    if (sx < 0 || sx >= this.cols || sy < 0 || sy >= this.rows) return;
+    const i = sy * this.cols + sx;
+    if (onlyEmpty && this.ch[i] >= 0) return;
+    if (inv !== null) { if (inv < this.zbuf[i]) return; this.zbuf[i] = inv; }
+    this.ch[i] = c.charCodeAt(0);
+    this.col[i * 3] = rgb[0]; this.col[i * 3 + 1] = rgb[1]; this.col[i * 3 + 2] = rgb[2];
+  }
+  write(sy, text, rgb) {
+    const x0 = Math.floor((this.cols - text.length) / 2);
+    for (let k = 0; k < text.length; k++) if (text[k] !== " ") this.put(x0 + k, sy, text[k], rgb);
+  }
+  shade(nx, ny, nz) {
+    this.back = false;
+    if (nz > 0) { nx = -nx; ny = -ny; nz = -nz; this.back = true; }
+    const d = nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2];
+    const diff = d > 0 ? d : 0;
+    const half = 0.5 + 0.5 * d;
+    return 0.18 + 0.55 * half * half + 0.35 * diff + Math.pow(diff, 12) * 0.35;
+  }
+}
+
+// ------------------------------------------------------------ Geometrie
+function blade(view, origin, phi, length, width, alphaFn, cup, wave, nu, nv, colorFn, seed) {
+  const [ox, oy, oz, r0] = origin;
+  const Rx = Math.cos(phi), Rz = Math.sin(phi), Sx = -Math.sin(phi), Sz = Math.cos(phi);
+  const ds = length / nu;
+  const cr = new Float32Array(nu + 1), cy = new Float32Array(nu + 1), ca = new Float32Array(nu + 1);
+  let r = r0, y = 0;
+  for (let i = 0; i <= nu; i++) {
+    const a = alphaFn(i / nu);
+    cr[i] = r; cy[i] = y; ca[i] = a;
+    r += Math.sin(a) * ds; y += Math.cos(a) * ds;
+  }
+  const W = nv + 1, P = new Float32Array((nu + 1) * W * 3);
+  for (let i = 0; i <= nu; i++) {
+    const u = i / nu;
+    const w = width * (Math.pow(Math.sin(Math.PI * Math.pow(u, 0.72)), 0.85) * (1 - Math.pow(u, 8)) + 0.12 * (1 - u));
+    const inr = -Math.cos(ca[i]), iny = Math.sin(ca[i]);
+    for (let j = 0; j <= nv; j++) {
+      const v = j / nv * 2 - 1;
+      const off = cup * w * v * v + wave * Math.sin(u * 23 + v * 3) * Math.pow(Math.abs(v), 3);
+      const rr = cr[i] + off * inr, yy = cy[i] + off * iny, side = v * w;
+      const p = (i * W + j) * 3;
+      P[p] = ox + rr * Rx + side * Sx; P[p + 1] = oy + yy; P[p + 2] = oz + rr * Rz + side * Sz;
+    }
+  }
+  for (let i = 0; i <= nu; i++) {
+    const u = i / nu, i0 = Math.max(0, i - 1), i1 = Math.min(nu, i + 1);
+    for (let j = 0; j <= nv; j++) {
+      const v = j / nv * 2 - 1, j0 = Math.max(0, j - 1), j1 = Math.min(nv, j + 1);
+      const a = (i1 * W + j) * 3, b = (i0 * W + j) * 3, c = (i * W + j1) * 3, d = (i * W + j0) * 3;
+      const dux = P[a] - P[b], duy = P[a + 1] - P[b + 1], duz = P[a + 2] - P[b + 2];
+      const dvx = P[c] - P[d], dvy = P[c + 1] - P[d + 1], dvz = P[c + 2] - P[d + 2];
+      let nx = dvy * duz - dvz * duy, ny = dvz * dux - dvx * duz, nz = dvx * duy - dvy * dux;
+      const nl = Math.hypot(nx, ny, nz) || 1;
+      const n = view.rot(nx / nl, ny / nl, nz / nl);
+      const inten = view.shade(n[0], n[1], n[2]);
+      const p = (i * W + j) * 3;
+      const q = view.point(P[p], P[p + 1], P[p + 2]);
+      view.plot(q[0], q[1], q[2], inten, colorFn(u, v, view.back, i, j, seed));
+    }
+  }
+}
+
+function tube(view, path, radius, rgb, rings = 10) {
+  for (let k = 0; k < path.length - 1; k++) {
+    const p = path[k], q = path[k + 1];
+    for (let s = 0; s < 3; s++) {
+      const t = s / 3;
+      const cx = lerp(p[0], q[0], t), cy = lerp(p[1], q[1], t), cz = lerp(p[2], q[2], t);
+      for (let m = 0; m < rings; m++) {
+        const ang = 2 * Math.PI * m / rings, nx = Math.cos(ang), nz = Math.sin(ang);
+        const a = view.point(cx + nx * radius, cy, cz + nz * radius);
+        const n = view.rot(nx, 0, nz);
+        view.plot(a[0], a[1], a[2], view.shade(n[0], n[1], n[2]), rgb);
+      }
+    }
+  }
+}
+
+function blob(view, c, r, rgb, n = 7) {
+  for (let i = 0; i <= n; i++) {
+    const th = Math.PI * i / n;
+    for (let j = 0; j < 2 * n; j++) {
+      const ph = Math.PI * j / n;
+      const nx = Math.sin(th) * Math.cos(ph), ny = Math.cos(th), nz = Math.sin(th) * Math.sin(ph);
+      const a = view.point(c[0] + nx * r, c[1] + ny * r * 0.8, c[2] + nz * r);
+      const m = view.rot(nx, ny, nz);
+      view.plot(a[0], a[1], a[2], view.shade(m[0], m[1], m[2]), rgb);
+    }
+  }
+}
+
+function curve(r0, phi, length, alphaFn, n = 24) {
+  const pts = []; let r = r0, y = 0; const ds = length / n;
+  for (let i = 0; i <= n; i++) {
+    pts.push([r * Math.cos(phi), y, r * Math.sin(phi)]);
+    const a = alphaFn(i / n);
+    r += Math.sin(a) * ds; y += Math.cos(a) * ds;
+  }
+  return pts;
+}
+
+// ------------------------------------------------------------ Farben
+const THROAT = [200, 235, 120], BUD_GREEN = [150, 200, 110], LEAF = [70, 170, 80], STEM = [90, 180, 85];
+const WILT_BROWN = [125, 90, 55];
+const THEMES = {
+  rosa:   {deep: [235, 55, 135], edge: [255, 215, 235], back: [245, 175, 205], spot: [140, 15, 70]},
+  weiss:  {deep: [255, 240, 205], edge: [255, 255, 255], back: [225, 230, 225], spot: null},
+  orange: {deep: [255, 105, 20], edge: [255, 175, 70], back: [240, 140, 60], spot: [70, 20, 10]},
+  gelb:   {deep: [255, 195, 30], edge: [255, 240, 150], back: [240, 210, 110], spot: [170, 90, 20]},
+  lila:   {deep: [165, 60, 225], edge: [235, 205, 255], back: [200, 160, 235], spot: [80, 10, 110]},
+  rot:    {deep: [215, 20, 40], edge: [255, 120, 120], back: [220, 90, 100], spot: [90, 0, 20]},
+};
+const THEME_NAMES = Object.keys(THEMES);
+
+function petalColor(bloom, th) {
+  return (u, v, back, i, j, seed) => {
+    let c;
+    if (back) c = mix(th.back, th.edge, Math.pow(Math.abs(v), 1.5));
+    else {
+      c = mix(th.deep, th.edge, clamp(Math.pow(Math.abs(v), 1.3) + Math.max(0, u - 0.75) * 1.2));
+      if (th.spot && u > 0.12 && u < 0.6 && Math.abs(v) < 0.6 && rnd(seed, i, j) < 0.07 * bloom) c = th.spot;
+    }
+    if (u < 0.2) c = mix(THROAT, c, u / 0.2);
+    return mix(BUD_GREEN, c, clamp(0.25 + bloom * 0.9));
+  };
+}
+function leafColor(u, v, back) {
+  const c = mix(LEAF, [150, 220, 120], Math.abs(v) * 0.4 + u * 0.2);
+  return back ? mix(c, [60, 140, 70], 0.3) : c;
+}
+const wilted = (fn, w) => w <= 0 ? fn : (...a) => mix(fn(...a), WILT_BROWN, w * 0.75);
+const bloomAt = t => t < BUD_TIME ? 0 : smooth((t - BUD_TIME) / BLOOM_TIME);
+
+// ------------------------------------------------------------ Pflanze
+function drawPlant(view, t, th, nu, nv, wilt) {
+  const bloom = bloomAt(t);
+  const breathe = Math.sin(t * 1.1) * 0.04 * bloom;
+  const stem = [[0, 0.05, 0]];
+  for (let k = 0; k < 18; k++) { const s = k * 0.1; stem.push([0.04 * Math.sin(s * 2), -s, 0]); }
+  tube(view, stem, 0.045, STEM, 12);
+  blob(view, [0, -0.05, 0], 0.085, [120, 190, 90], 8);
+  const lc = wilted(leafColor, wilt * 0.6);
+  [[-0.7, 0.6, 0.8], [-1.0, 3.6, 0.9], [-1.3, 2.1, 0.75]].forEach(([y0, phi, ln], k) =>
+    blade(view, [0, y0, 0, 0.04], phi, ln, 0.1, u => 0.45 + 1.1 * Math.pow(u, 1.5), 0.35, 0,
+          Math.max(18, nu / 3 | 0), Math.max(6, nv / 3 | 0), lc, 100 + k));
+  const flen = lerp(0.55, 0.85, bloom);
+  for (let k = 0; k < 6; k++) {
+    const phi = Math.PI / 6 + k * Math.PI / 3;
+    const spread = lerp(0.05, 0.3, bloom) + 0.03 * Math.sin(k * 2.3) + 0.9 * wilt;
+    const pts = curve(0.02, phi, flen, u => spread + 0.3 * u * bloom, 20);
+    tube(view, pts, 0.011, [215, 235, 195], 6);
+    blob(view, pts[pts.length - 1], 0.045, [190, 80, 30], 5);
+  }
+  const pis = curve(0, 0.3, lerp(0.6, 0.85, bloom), u => 0.06 + 0.18 * u * bloom, 20);
+  tube(view, pis, 0.018, [190, 225, 150], 7);
+  blob(view, pis[pis.length - 1], 0.045, [160, 210, 110], 6);
+  const col = wilted(petalColor(bloom, th), wilt);
+  for (let k = 0; k < 6; k++) {
+    const inner = k % 2 === 1;
+    const phi = k * Math.PI / 3 + (inner ? 0 : 0.05);
+    const b = inner ? smooth((bloom - 0.08) / 0.92) : smooth(bloom / 0.92);
+    const jit = 0.05 * Math.sin(k * 1.7);
+    const openA = inner ? u => 0.42 + 1.25 * Math.pow(u, 1.8) : u => 0.52 + 1.45 * Math.pow(u, 1.8);
+    const alpha = u => lerp(0.52 - 1.12 * u, openA(u) + jit + breathe * u, b) + wilt * (0.5 + 1.3 * u);
+    const length = (inner ? 1.32 : 1.25) * lerp(0.82, 1, b) * (1 - 0.2 * wilt);
+    const width = (inner ? 0.36 : 0.3) * lerp(0.62, 1, b);
+    blade(view, [0, 0, 0, 0.05], phi, length, width, alpha, lerp(0.9, 0.3, b),
+          (inner ? 0.035 : 0.02) * b, nu, nv, col, k);
+  }
+}
+
+// ------------------------------------------------------------ Extras
+function fallingPetals(view, t, th) {
+  const start = FULL + 1.5, every = 2.6, life = 9.0;
+  if (t < start) return;
+  const now = Math.floor((t - start) / every);
+  const col = petalColor(1, th);
+  for (let k = Math.max(0, now - 4); k <= now; k++) {
+    const age = t - (start + k * every);
+    if (age < 0 || age > life) continue;
+    const ph0 = rnd(k, 11) * 2 * Math.PI, r0 = 0.9 + 0.35 * rnd(k, 12), fall = 0.3 + 0.12 * rnd(k, 13);
+    let y = 0.45 - fall * age, ageL = age;
+    const landed = y < GROUND + 0.03;
+    if (landed) { ageL = (0.45 - GROUND - 0.03) / fall; y = GROUND + 0.03; }
+    const x = r0 * Math.cos(ph0) + 0.3 * Math.sin(ageL * 1.3 + k) + 0.06 * ageL;
+    const z = r0 * Math.sin(ph0) + 0.25 * Math.cos(ageL * 1.1 + k);
+    const tumble = landed ? 1.57 : 1.1 + 0.9 * Math.sin(ageL * 2.2 + k);
+    blade(view, [x, y, z, 0], ph0 + ageL * 1.6, 0.32, 0.11, u => tumble + 0.5 * u, 0.4, 0, 10, 4, col, 50 + k);
+  }
+}
+
+const BUTTERFLY = [
+  ["\\\\ //", " )o( ", "// \\\\"],
+  [" \\ / ", " )o( ", " / \\ "],
+  ["  |  ", " |o| ", "  |  "],
+];
+function butterfly(view, t, phase, wings) {
+  const t0 = FULL - 1;
+  if (t < t0) return;
+  const a = t * 0.55 + phase;
+  const r = 1.35 + 0.25 * Math.sin(phase * 3) + 4 * Math.max(0, 1 - (t - t0) / 4);
+  const h = 0.75 + 0.35 * Math.sin(t * 0.9 + phase);
+  const p = view.point(r * Math.cos(a), h, r * Math.sin(a));
+  const [sx, sy, inv] = view.project(p[0], p[1], p[2]);
+  const fr = BUTTERFLY[[0, 1, 2, 1][Math.floor(t * 10) % 4]];
+  fr.forEach((line, dy) => {
+    for (let dx = 0; dx < line.length; dx++) {
+      const c = line[dx];
+      if (c === " ") continue;
+      const rgb = c === "o" ? [255, 225, 170] : dy !== 1 ? wings[0] : wings[1];
+      view.put(sx - 2 + dx, sy - 1 + dy, c, rgb, inv + 0.02);
+    }
+  });
+}
+
+function stars(view, t, amount, warmRatio) {
+  if (amount <= 0) return;
+  const n = Math.floor(view.cols * view.rows / 90);
+  for (let k = 0; k < n; k++) {
+    const sx = Math.floor(rnd(k, 21) * view.cols), sy = Math.floor(rnd(k, 22) * view.rows);
+    const tw = 0.5 + 0.5 * Math.sin(t * (0.8 + 2 * rnd(k, 23)) + k * 7);
+    const b = tw * amount;
+    if (b < 0.15) continue;
+    const c = b > 0.85 ? "*" : b > 0.6 ? "+" : b > 0.3 ? "." : "·";
+    const warm = rnd(k, 24) < warmRatio;
+    view.put(sx, sy, c, warm ? [255 * b, 220 * b, 120 * b] : [170 * b, 180 * b, 255 * b], null, true);
+  }
+}
+
+function petalRain(view, t, sc) {
+  const R = sc.radius + 2, every = 0.55, life = 11;
+  const now = Math.floor(t / every);
+  for (let k = Math.max(0, now - Math.floor(life / every)); k <= now; k++) {
+    const age = t - k * every;
+    if (age < 0) continue;
+    const x0 = (rnd(sc.seed, k, 1) * 2 - 1) * R, z0 = (rnd(sc.seed, k, 2) * 2 - 1) * R;
+    const fall = 0.35 + 0.15 * rnd(sc.seed, k, 3);
+    const y = 3 - fall * age;
+    if (y < GROUND + 0.03) continue;
+    const x = x0 + 0.35 * Math.sin(age * 1.2 + k) + 0.1 * age, z = z0 + 0.3 * Math.cos(age * 0.9 + k);
+    const th = THEMES[sc.plants[k % sc.plants.length][4]];
+    const tumble = 1.1 + 0.9 * Math.sin(age * 2 + k);
+    blade(view, [x, y, z, 0], age * 1.7 + k, 0.3, 0.1, u => tumble + 0.5 * u, 0.4, 0, 9, 4, petalColor(1, th), 300 + k);
+  }
+}
+
+// ------------------------------------------------------------ Szenen
+const NAMES = {
+  solo: ["Die eine", "Allein im Dunkeln", "Portrait einer Lilie", "Erwachen"],
+  feld: ["Lilienfeld", "Die Wiese", "Ein Feld voller Licht", "Frühling"],
+  reihe: ["Die Welle", "Nacheinander", "Reihe"],
+  strauss: ["Strauß", "Für dich", "Drei Schwestern"],
+  oben: ["Von oben", "Sternblüten", "Mandala"],
+};
+const WEATHER = {sterne: "bei Nacht", gluehwuermchen: "im Sommer", bluetenregen: "im Blütenregen", klar: "", alles: "im Traum"};
+const WINGS = [[[110, 190, 255], [80, 150, 240]], [[255, 190, 80], [240, 140, 40]],
+               [[255, 255, 255], [220, 220, 235]], [[200, 120, 255], [160, 90, 230]]];
+
+function scatter(n, radius, minD) {
+  const pts = []; let tries = 0;
+  while (pts.length < n && tries++ < 3000) {
+    const a = rand(0, 2 * Math.PI), r = radius * Math.sqrt(Math.random());
+    const p = [r * Math.cos(a), r * Math.sin(a)];
+    if (pts.every(q => (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 > minD ** 2)) pts.push(p);
+  }
+  return pts;
+}
+
+function makeScene(number) {
+  const kind = choice(["solo", "solo", "feld", "feld", "feld", "reihe", "strauss", "oben"]);
+  const one = Math.random() < 0.4, main = choice(THEME_NAMES);
+  const color = () => one ? main : choice(THEME_NAMES);
+  const sc = {kind, number, seed: Math.floor(Math.random() * 1e9)};
+  let plants = [], radius = 0;
+  if (kind === "solo") {
+    plants = [[0, 0, 1, 0, main]];
+    sc.zoom = [rand(1, 1.25), rand(1.25, 1.6)]; sc.pitch = rand(0.25, 0.7); sc.ycenter = rand(-0.1, 0.25);
+  } else if (kind === "oben") {
+    const n = choice([1, 1, 3]);
+    const pts = n === 1 ? [[0, 0]] : scatter(n, 1.3, 1.9);
+    plants = pts.map(([x, z]) => [x, z, rand(0.85, 1), n > 1 ? rand(0, 2.5) : 0, color()]);
+    radius = n > 1 ? 1.3 : 0;
+    sc.zoom = [rand(1, 1.2), rand(1.2, 1.45)]; sc.pitch = rand(1.05, 1.3); sc.ycenter = 0;
+  } else if (kind === "strauss") {
+    plants = scatter(3, 0.9, 1.0).map(([x, z]) => [x, z, rand(0.8, 1), rand(0, 2), color()]);
+    radius = 1;
+    sc.zoom = [rand(0.95, 1.1), rand(1.1, 1.35)]; sc.pitch = rand(0.3, 0.7); sc.ycenter = 0;
+  } else if (kind === "reihe") {
+    const n = 4 + Math.floor(Math.random() * 3), gap = 1.7, fwd = Math.random() < 0.5;
+    for (let i = 0; i < n; i++)
+      plants.push([(i - (n - 1) / 2) * gap, rand(-0.3, 0.3), rand(0.75, 0.95), (fwd ? i : n - 1 - i) * 1.1, color()]);
+    radius = (n - 1) / 2 * gap;
+    sc.zoom = [rand(1.05, 1.2), rand(1, 1.15)]; sc.pitch = rand(0.3, 0.55); sc.ycenter = -0.1;
+  } else {
+    radius = rand(2.4, 3.6);
+    const pts = scatter(6 + Math.floor(Math.random() * 6), radius, 1.45);
+    const wave = Math.random() < 0.5;
+    plants = pts.map(([x, z]) => [x, z, rand(0.55, 1), wave ? Math.hypot(x, z) * 1.4 : rand(0, 6), color()]);
+    sc.zoom = [rand(0.9, 1), rand(1, 1.2)]; sc.pitch = rand(0.35, 0.8); sc.ycenter = -0.75;
+  }
+  sc.plants = plants; sc.radius = radius;
+  sc.yaw0 = kind === "reihe" ? choice([0, Math.PI]) + rand(-0.25, 0.25) : rand(0, 2 * Math.PI);
+  sc.spin = (kind === "reihe" ? 0.03 : rand(0.05, 0.16)) * choice([-1, 1]);
+  sc.weather = choice(Object.keys(WEATHER));
+  sc.butterflies = choice([0, 1, 1, 2, 3]);
+  sc.wings = Array.from({length: sc.butterflies}, () => choice(WINGS));
+  sc.falling = Math.random() < 0.7;
+  sc.wilt = Math.random() < 0.65;
+  const last = Math.max(...plants.map(p => p[3]));
+  sc.length = last + FULL + rand(8, 13) + (sc.wilt ? WILT : 0) + FADE_OUT;
+  sc.title = `Nr. ${number}  –  ${choice(NAMES[kind])} ${WEATHER[sc.weather]}`.trim();
+  return sc;
+}
+
+function renderScene(sc, t, cols, rows, detail) {
+  const L = sc.length;
+  const zoom = lerp(sc.zoom[0], sc.zoom[1], smooth(t / L)) / (1 + 0.4 * sc.radius);
+  const view = new View(cols, rows, sc.yaw0 + sc.spin * t, sc.pitch + 0.06 * Math.sin(t * 0.15), 0.03 * Math.sin(t * 1.3));
+  view.ycenter = sc.ycenter; view.K *= zoom;
+  const n = sc.plants.length, scale = view.K / view.D;
+  const budget = detail * (n <= 3 ? 1 : n <= 6 ? 0.75 : 0.6);
+  const nu = clamp(scale * 1.3, 30, 110) * budget | 0, nv = clamp(scale * 0.7, 12, 50) * budget | 0;
+  const wilt = sc.wilt ? smooth((t - (L - FADE_OUT - WILT)) / WILT) : 0;
+  sc.plants.forEach(([px, pz, s, delay, theme], i) => {
+    view.px = px; view.pz = pz; view.psc = s;
+    const tt = Math.max(0, t - delay), th = THEMES[theme];
+    drawPlant(view, tt, th, Math.max(14, nu * s | 0), Math.max(6, nv * s | 0), wilt);
+    if (sc.falling && i < 4 && wilt < 0.5) fallingPetals(view, tt, th);
+  });
+  for (let b = 0; b < sc.butterflies; b++) {
+    const [px, pz, s, delay] = sc.plants[b % n];
+    view.px = px; view.pz = pz; view.psc = s;
+    butterfly(view, t - delay - 1.5 * b, b * 2.1, sc.wings[b]);
+  }
+  view.px = 0; view.pz = 0; view.psc = 1;
+  const first = Math.min(...sc.plants.map(p => p[3]));
+  const night = smooth((t - first - BUD_TIME) / 4) * (1 - 0.5 * wilt);
+  const w = sc.weather;
+  if (w === "bluetenregen" || w === "alles") petalRain(view, t, sc);
+  if (w === "sterne" || w === "alles") stars(view, t, 0.3 + 0.7 * night, 0.1);
+  else if (w === "gluehwuermchen") stars(view, t * 1.6, 0.2 + 0.8 * night, 0.9);
+  else stars(view, t, 0.25 * night, 0.25);
+  view.fade = Math.min(smooth(t / FADE_IN), smooth((L - t) / FADE_OUT));
+  if (t > 1 && t < 7) {
+    const a = Math.min(smooth((t - 1) / 1.5), smooth((7 - t) / 1.5));
+    view.write(rows - 2, sc.title, [170 * a, 130 * a, 165 * a]);
+  }
+  return view;
+}
+
+// ------------------------------------------------------------ Zeichnen mit Glow
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+const base = document.createElement("canvas"), bctx = base.getContext("2d");
+const g1 = document.createElement("canvas"), g1c = g1.getContext("2d");
+const g2 = document.createElement("canvas"), g2c = g2.getContext("2d");
+let W = 0, H = 0, cols = 0, rows = 0, cellW = 0, cellH = 0, dpr = 1;
+let cellCss = 11;                                 // Zeichenhoehe in CSS-Pixeln (passt sich an)
+
+function layout() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = Math.round(innerWidth * dpr); H = Math.round(innerHeight * dpr);
+  for (const c of [cv, base]) { c.width = W; c.height = H; }
+  g1.width = Math.max(1, W >> 2); g1.height = Math.max(1, H >> 2);
+  g2.width = Math.max(1, Math.round(W / 12)); g2.height = Math.max(1, Math.round(H / 12));
+  rows = Math.max(20, Math.round(innerHeight / cellCss));
+  cols = Math.max(40, Math.round(innerWidth / (innerHeight / rows / 2)));
+  cellW = W / cols; cellH = H / rows;
+  bctx.font = `700 ${Math.min(cellH * 0.95, cellW / 0.6).toFixed(1)}px "JetBrains Mono", Menlo, Consolas, monospace`;
+  bctx.textAlign = "center"; bctx.textBaseline = "middle";
+}
+
+const styleCache = new Map();
+function paint(view) {
+  bctx.fillStyle = "#000"; bctx.fillRect(0, 0, W, H);
+  const f = view.fade, chs = view.ch, col = view.col, vc = view.cols;
+  let last = "";
+  for (let i = 0; i < chs.length; i++) {
+    const c = chs[i];
+    if (c < 0) continue;
+    const r = Math.min(255, col[i * 3] * f * 1.1 + 6) >> 3, g = Math.min(255, col[i * 3 + 1] * f * 1.1 + 6) >> 3,
+          b = Math.min(255, col[i * 3 + 2] * f * 1.1 + 6) >> 3;
+    if (r + g + b < 3) continue;
+    const key = (r << 10) | (g << 5) | b;
+    let st = styleCache.get(key);
+    if (!st) { st = `rgb(${r << 3},${g << 3},${b << 3})`; styleCache.set(key, st); }
+    if (st !== last) { bctx.fillStyle = st; last = st; }
+    const y = (i / vc) | 0, x = i - y * vc;
+    bctx.fillText(String.fromCharCode(c), (x + 0.5) * cellW, (y + 0.5) * cellH);
+  }
+  // Glow: verkleinerte Kopien weich hochskaliert und addiert
+  g1c.imageSmoothingEnabled = g2c.imageSmoothingEnabled = ctx.imageSmoothingEnabled = true;
+  g1c.drawImage(base, 0, 0, g1.width, g1.height);
+  g2c.drawImage(g1, 0, 0, g2.width, g2.height);
+  ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+  ctx.drawImage(base, 0, 0);
+  ctx.globalCompositeOperation = "lighter";
+  ctx.globalAlpha = 0.85; ctx.drawImage(g1, 0, 0, W, H);
+  ctx.globalAlpha = 1.0; ctx.drawImage(g2, 0, 0, W, H); ctx.drawImage(g2, 0, 0, W, H);
+  ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+}
+
+// ------------------------------------------------------------ Ablauf
+let number = 1, sc = makeScene(number), t = 0, paused = false, lastTs = 0, acc = 0;
+let frames = 0, costSum = 0, tuned = 0;
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function next() { number++; sc = makeScene(number); t = 0; }
+
+function frame(ts) {
+  requestAnimationFrame(frame);
+  const dt = lastTs ? Math.min(0.2, (ts - lastTs) / 1000) : 0;
+  acc += dt; lastTs = ts;
+  if (acc < 1 / 30) return;                        // hoechstens ~30 Bilder pro Sekunde
+  const step = acc; acc = 0;
+  if (!paused) t += reduced ? step * 0.5 : step;
+  if (t > sc.length) next();
+  const t0 = performance.now();
+  paint(renderScene(sc, t, cols, rows, 1.15));
+  const cost = performance.now() - t0;
+  // Qualitaet automatisch an das Geraet anpassen
+  frames++; costSum += cost;
+  if (frames === 45 && tuned < 6) {
+    const avg = costSum / frames; frames = 0; costSum = 0;
+    if (avg > 55 && cellCss < 18) { cellCss += 1.5; layout(); tuned++; }
+    else if (avg < 18 && cellCss > 8) { cellCss -= 1; layout(); tuned++; }
+  }
+}
+
+// ------------------------------------------------------------ Bedienung
+const ui = document.getElementById("ui"), hint = document.getElementById("hint");
+let hideTimer;
+function showUi() {
+  ui.classList.remove("hide");
+  clearTimeout(hideTimer);
+  hideTimer = setTimeout(() => ui.classList.add("hide"), 3500);
+}
+document.getElementById("bNext").addEventListener("click", e => { e.stopPropagation(); next(); showUi(); });
+const bPause = document.getElementById("bPause");
+bPause.addEventListener("click", e => {
+  e.stopPropagation(); paused = !paused; bPause.textContent = paused ? "Weiter" : "Pause"; showUi();
+});
+document.getElementById("bFull").addEventListener("click", async e => {
+  e.stopPropagation();
+  const el = document.documentElement;
+  try {
+    if (document.fullscreenElement || document.webkitFullscreenElement)
+      await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else await (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+  } catch (err) {
+    hint.textContent = "Vollbild geht hier nicht: Seite in Safari öffnen und „Zum Home-Bildschirm“ wählen";
+    hint.classList.remove("hide");
+    setTimeout(() => hint.classList.add("hide"), 5000);
+  }
+  showUi();
+});
+addEventListener("pointerdown", showUi);
+addEventListener("keydown", e => {
+  if (e.key === "n" || e.key === "N" || e.key === "ArrowRight") next();
+  if (e.key === "p" || e.key === "P" || e.key === " ") { paused = !paused; bPause.textContent = paused ? "Weiter" : "Pause"; }
+});
+addEventListener("resize", layout);
+setTimeout(() => hint.classList.add("hide"), 5000);
+showUi();
+layout();
+if (document.fonts && document.fonts.load) document.fonts.load('700 16px "JetBrains Mono"').then(layout, () => {});
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
