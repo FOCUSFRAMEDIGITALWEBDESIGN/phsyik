@@ -49,7 +49,7 @@ def _clean(o):
 def _json(path: Path):
     if not path.exists():
         raise HTTPException(404, f"{path.name} not found - run the research pipeline first")
-    return json.loads(path.read_text())
+    return _clean(json.loads(path.read_text()))
 
 
 def _sym(symbol: str) -> str:
@@ -72,7 +72,7 @@ def instruments():
         out.append({"symbol": s, "name": inst.name, "asset_class": inst.asset_class, "source": inst.source,
                     "session_tz": inst.session_tz, "rth": inst.rth, "notes": inst.notes,
                     "cost": inst.cost.__dict__, "quality": json.loads(q.read_text()) if q.exists() else None})
-    return out
+    return _clean(out)
 
 
 @app.get("/api/overview")
@@ -180,7 +180,7 @@ def hypotheses(symbol: str):
 
 @app.get("/api/ml")
 def ml_all():
-    return [json.loads(p.read_text()) for p in sorted((RESULTS_DIR / "ml").glob("*.json"))]
+    return _clean([json.loads(p.read_text()) for p in sorted((RESULTS_DIR / "ml").glob("*.json"))])
 
 
 @app.get("/api/regimes")
@@ -193,7 +193,7 @@ def paper_status():
     p = RESULTS_DIR / "paper" / "status.json"
     if not p.exists():
         return {"mode": "not started"}
-    return json.loads(p.read_text())
+    return _clean(json.loads(p.read_text()))
 
 
 @app.post("/api/paper/run")

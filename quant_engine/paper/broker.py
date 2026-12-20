@@ -66,7 +66,8 @@ class LocalPaperBroker:
     def submit(self, symbol: str, qty: float, price: float, ts=None, reason: str = "") -> Fill | None:
         if abs(qty) < 1e-12:
             return None
-        cs: CostSpec = get_instrument(symbol).cost
+        # positions may be keyed "strategy|INSTRUMENT" (one book per strategy); costs follow the instrument
+        cs: CostSpec = get_instrument(symbol.split("|")[-1]).cost
         adj = 0.5 * (cs.spread_abs + cs.spread_bps * 1e-4 * price) + cs.slippage_abs + cs.slippage_bps * 1e-4 * price
         px = price + adj if qty > 0 else price - adj
         comm = cs.commission_bps * 1e-4 * abs(qty) * px

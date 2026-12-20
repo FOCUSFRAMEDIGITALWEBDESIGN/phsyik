@@ -137,7 +137,10 @@ export function Button({ children, onClick, tone = "default", disabled }: {
   );
 }
 
-export type Col<R> = {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Row = Record<string, any>;
+
+export type Col<R = Row> = {
   key: string;
   label: string;
   render?: (r: R) => ReactNode;
@@ -145,10 +148,11 @@ export type Col<R> = {
   align?: "left" | "right";
 };
 
-export function DataTable<R>({ rows, cols, initialSort, max = 500, onRowClick, rowKey }: {
-  rows: R[]; cols: Col<R>[]; initialSort?: { key: string; desc: boolean }; max?: number;
-  onRowClick?: (r: R) => void; rowKey?: (r: R, i: number) => string;
+export function DataTable({ rows, cols, initialSort, max = 500, onRowClick, rowKey }: {
+  rows: Row[]; cols: Col<Row>[]; initialSort?: { key: string; desc: boolean }; max?: number;
+  onRowClick?: (r: Row) => void; rowKey?: (r: Row, i: number) => string;
 }) {
+  type R = Row;
   const [sort, setSort] = useState(initialSort ?? null);
   const sorted = useMemo(() => {
     if (!sort) return rows;

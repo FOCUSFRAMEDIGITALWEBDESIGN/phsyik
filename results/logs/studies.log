@@ -1,0 +1,51 @@
+2026-12-20 12:43:09,311 INFO quant_engine.backtest.study: study noise_band SPX500 -> REJECT (33s)
+2026-12-20 12:43:09,315 INFO quant_engine.research.runner: DONE noise_band SPX500 REJECT
+2026-12-20 12:43:42,292 INFO quant_engine.backtest.study: study noise_band NDX100 -> REJECT (33s)
+2026-12-20 12:43:42,294 INFO quant_engine.research.runner: DONE noise_band NDX100 REJECT
+2026-12-20 12:44:17,191 INFO quant_engine.backtest.study: study noise_band DAX40 -> REJECT (35s)
+2026-12-20 12:44:17,197 INFO quant_engine.research.runner: DONE noise_band DAX40 REJECT
+2026-12-20 12:44:52,308 INFO quant_engine.backtest.study: study noise_band BTCUSD -> REJECT (35s)
+2026-12-20 12:44:52,313 INFO quant_engine.research.runner: DONE noise_band BTCUSD REJECT
+2026-12-20 12:46:38,887 INFO quant_engine.backtest.study: study multi_speed_momentum XAUUSD -> REJECT (107s)
+2026-12-20 12:46:38,889 INFO quant_engine.research.runner: DONE multi_speed_momentum XAUUSD REJECT
+2026-12-20 12:47:15,002 INFO quant_engine.backtest.study: study volatility_compression XAUUSD -> REJECT (36s)
+2026-12-20 12:47:15,004 INFO quant_engine.research.runner: DONE volatility_compression XAUUSD REJECT
+2026-12-20 12:47:33,464 INFO quant_engine.backtest.study: study atr_candle_breakout XAUUSD -> REJECT (18s)
+2026-12-20 12:47:33,466 INFO quant_engine.research.runner: DONE atr_candle_breakout XAUUSD REJECT
+2026-12-20 12:47:50,171 INFO quant_engine.backtest.study: study atr_candle_breakout SPX500 -> REJECT (17s)
+2026-12-20 12:47:50,172 INFO quant_engine.research.runner: DONE atr_candle_breakout SPX500 REJECT
+2026-12-20 12:48:08,691 INFO quant_engine.backtest.study: study atr_candle_breakout NDX100 -> REJECT (19s)
+2026-12-20 12:48:08,693 INFO quant_engine.research.runner: DONE atr_candle_breakout NDX100 REJECT
+2026-12-20 12:48:24,060 INFO quant_engine.backtest.study: study atr_candle_breakout DAX40 -> REJECT (15s)
+2026-12-20 12:48:24,062 INFO quant_engine.research.runner: DONE atr_candle_breakout DAX40 REJECT
+2026-12-20 12:48:52,466 INFO quant_engine.backtest.study: study atr_candle_breakout EURUSD -> REJECT (28s)
+2026-12-20 12:48:52,468 INFO quant_engine.research.runner: DONE atr_candle_breakout EURUSD REJECT
+2026-12-20 12:49:21,950 INFO quant_engine.backtest.study: study atr_candle_breakout GBPUSD -> REJECT (29s)
+2026-12-20 12:49:21,952 INFO quant_engine.research.runner: DONE atr_candle_breakout GBPUSD REJECT
+2026-12-20 12:49:37,209 INFO quant_engine.backtest.study: study atr_candle_breakout BTCUSD -> REJECT (15s)
+2026-12-20 12:49:37,211 INFO quant_engine.research.runner: DONE atr_candle_breakout BTCUSD REJECT
+2026-12-20 12:49:54,250 INFO quant_engine.backtest.study: study atr_candle_breakout ETHUSD -> REJECT (17s)
+2026-12-20 12:49:54,252 INFO quant_engine.research.runner: DONE atr_candle_breakout ETHUSD REJECT
+2026-12-20 12:50:29,889 INFO quant_engine.backtest.study: study opening_range_breakout SPX500 -> REJECT (36s)
+2026-12-20 12:50:29,896 INFO quant_engine.research.runner: DONE opening_range_breakout SPX500 REJECT
+2026-12-20 12:51:04,265 INFO quant_engine.backtest.study: study opening_range_breakout NDX100 -> REJECT (34s)
+2026-12-20 12:51:04,277 INFO quant_engine.research.runner: DONE opening_range_breakout NDX100 REJECT
+2026-12-20 12:51:36,782 INFO quant_engine.backtest.study: study opening_range_breakout DAX40 -> REJECT (33s)
+2026-12-20 12:51:36,789 INFO quant_engine.research.runner: DONE opening_range_breakout DAX40 REJECT
+2026-12-20 12:52:05,943 INFO quant_engine.backtest.study: study intraday_mean_reversion SPX500 -> REJECT (29s)
+2026-12-20 12:52:05,945 INFO quant_engine.research.runner: DONE intraday_mean_reversion SPX500 REJECT
+2026-12-20 12:53:28,790 ERROR quant_engine.research.runner: FAILED intraday_mean_reversion EURUSD
+Traceback (most recent call last):
+  File "/home/user/phsyik/quant_engine/research/runner.py", line 29, in run_event_studies
+    rep = run_study(spec.study, spec.cls, spec.grid, spec.instrument, spec.tf, spec.rth_only,
+                    base_params=spec.base_params, description=spec.description,
+                    reference=spec.reference, start=spec.start)
+  File "/home/user/phsyik/quant_engine/backtest/study.py", line 142, in run_study
+    robustness["mc_trades"] = mc_trade_resample(trades["ret_equity"], n_sims=n_mc)
+                              ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/phsyik/quant_engine/backtest/robustness.py", line 42, in mc_trade_resample
+    idx = rng.integers(0, len(r), size=(n_sims, n))
+  File "numpy/random/_generator.pyx", line 682, in numpy.random._generator.Generator.integers
+  File "numpy/random/_bounded_integers.pyx", line 1343, in numpy.random._bounded_integers._rand_int64
+numpy._core._exceptions._ArrayMemoryError: Unable to allocate 23.0 GiB for an array with shape (10000, 309361) and data type int64
+

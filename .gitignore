@@ -12,3 +12,4 @@ dashboard/node_modules/
 dashboard/dist/
 *.egg-info/
 .env
+dashboard/tsconfig.tsbuildinfo

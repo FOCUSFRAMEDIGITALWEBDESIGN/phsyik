@@ -39,12 +39,28 @@ def mc_trade_resample(trade_returns, n_sims: int = N_MONTE_CARLO, n_trades: int 
         return {"n_sims": 0}
     rng = np.random.default_rng(seed)
     n = n_trades or len(r)
-    idx = rng.integers(0, len(r), size=(n_sims, n))
-    paths = np.cumprod(1 + r[idx], axis=1)
-    paths = np.concatenate([np.ones((n_sims, 1)), paths], axis=1)
-    peak = np.maximum.accumulate(paths, axis=1)
-    dd = (paths / peak - 1).min(axis=1)
-    final = paths[:, -1]
+    lr = np.log1p(np.maximum(r, -0.999999))
+    # process in chunks so memory stays bounded (strategies with 1e5+ trades)
+    chunk = max(1, min(n_sims, int(2e7 // max(n, 1))))
+    final = np.empty(n_sims)
+    dd = np.empty(n_sims)
+    sample = None
+    for s0 in range(0, n_sims, chunk):
+        m = min(chunk, n_sims - s0)
+        idx = rng.integers(0, len(r), size=(m, n))
+        lp = np.cumsum(lr[idx], axis=1)
+        del idx
+        lp = np.concatenate([np.zeros((m, 1)), lp], axis=1)
+        dd[s0:s0 + m] = np.expm1((lp - np.maximum.accumulate(lp, axis=1)).min(axis=1))
+        final[s0:s0 + m] = np.exp(lp[:, -1])
+        if sample is None:
+            k = min(50, m)
+            sample = np.exp(lp[:k, :: max(1, n // 300)])
+            if k < 50 and n_sims > k:  # tiny chunks: gather more paths below
+                sample = list(sample)
+        elif isinstance(sample, list) and len(sample) < 50:
+            sample.extend(np.exp(lp[: 50 - len(sample), :: max(1, n // 300)]))
+        del lp
     q = [0.01, 0.05, 0.25, 0.5, 0.75, 0.95, 0.99]
     return {
         "n_sims": n_sims, "n_trades": n,
@@ -54,7 +70,7 @@ def mc_trade_resample(trade_returns, n_sims: int = N_MONTE_CARLO, n_trades: int 
         "risk_of_ruin": float(np.mean(dd <= -ruin_dd)),
         "ruin_threshold": ruin_dd,
         "hist_final": np.histogram(np.log(final), bins=60),
-        "sample_paths": paths[:50, :: max(1, n // 300)].tolist(),
+        "sample_paths": np.asarray(sample).tolist(),
     }
 
 

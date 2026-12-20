@@ -25,7 +25,7 @@ export default function Overview() {
   if (!data) return null;
   const v = data.verdicts ?? {};
   const paper = data.paper;
-  const cols: Col<StudyRow>[] = [
+  const cols: Col[] = [
     { key: "study", label: "Studie" },
     { key: "instrument", label: "Markt" },
     { key: "timeframe", label: "TF" },
@@ -92,12 +92,12 @@ export default function Overview() {
       </div>
       <Card title="Holdout-Register" subtitle="Jeder Zugriff auf die letzten 20 % der Daten wird protokolliert. Ein anderer Konfigurations-Hash wird verweigert; ein Zugriff vor Einführung der Sperre ist als kontaminiert markiert.">
         <table className="w-full text-xs">
-          <thead><tr className="text-ink2"><th className="text-left">Studie | Markt</th><th className="text-left">erster Zugriff</th><th className="text-right">Zugriffe</th><th className="text-left">Status</th></tr></thead>
+          <thead><tr className="text-ink2"><th className="text-left">Studie | Markt</th><th className="text-left">erster Zugriff</th><th className="pr-4 text-right">Zugriffe</th><th className="text-left">Status</th></tr></thead>
           <tbody>
             {reg.map(([k, r]) => (
               <tr key={k} className="border-t border-line/60 align-top">
                 <td className="py-1">{k}</td><td>{String(r.first_access ?? "").slice(0, 19)}</td>
-                <td className="text-right">{(r.accesses ?? []).length}</td>
+                <td className="pr-4 text-right">{(r.accesses ?? []).length}</td>
                 <td>{r.contaminated ? <span className="text-warn" title={(r.preguard_notes ?? []).join(" | ") + " " + (r.note ?? "")}>⚠ kontaminiert (Details: Hover)</span> : <span className="text-good">✓ sauber</span>}</td>
               </tr>
             ))}

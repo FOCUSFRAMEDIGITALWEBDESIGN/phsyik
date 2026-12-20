@@ -2,7 +2,8 @@
   "noise_band|SPX500": {
     "config_hash": "ac64d004416dc508",
     "accesses": [
-      "2026-12-20T08:45:26.880162+00:00"
+      "2026-12-20T08:45:26.880162+00:00",
+      "2026-12-20T12:43:08.954927+00:00"
     ],
     "contaminated": true,
     "preguard_notes": [
@@ -177,5 +178,465 @@
     "notes": [
       "2026-12-20: this holdout evaluation used scanner output computed with the unweighted day-mean bug (RESEARCH_LOG 004) and a time-exit unit bug (RESEARCH_LOG 005; positions held to session close). All 10 hypotheses were negative on dev and rejected. After both fixes the re-scan validated 0 hypotheses, so no new holdout evaluation is needed."
     ]
+  },
+  "noise_band|NDX100": {
+    "config_hash": "9ba3b081bfbc790e",
+    "config": {
+      "strategy": "NoiseBand",
+      "params": {
+        "k": 1.5,
+        "lookback_days": 20,
+        "stop_mode": "band",
+        "grid_min": 30
+      },
+      "tf": "1m",
+      "rth_only": true
+    },
+    "first_access": "2026-12-20T12:43:41.850224+00:00",
+    "accesses": [
+      "2026-12-20T12:43:41.850224+00:00"
+    ],
+    "contaminated": false,
+    "note": ""
+  },
+  "noise_band|DAX40": {
+    "config_hash": "d04e59b2fb03c1a1",
+    "config": {
+      "strategy": "NoiseBand",
+      "params": {
+        "session_open": "09:00",
+        "first_check": "09:30",
+        "last_entry": "17:00",
+        "k": 1.5,
+        "lookback_days": 20,
+        "stop_mode": "vwap",
+        "grid_min": 30
+      },
+      "tf": "1m",
+      "rth_only": true
+    },
+    "first_access": "2026-12-20T12:44:16.768417+00:00",
+    "accesses": [
+      "2026-12-20T12:44:16.768417+00:00"
+    ],
+    "contaminated": false,
+    "note": ""
+  },
+  "noise_band|BTCUSD": {
+    "config_hash": "b05cfd2560399614",
+    "config": {
+      "strategy": "NoiseBand",
+      "params": {
+        "session_open": "00:00",
+        "first_check": "01:00",
+        "last_entry": "23:00",
+        "max_leverage": 2.0,
+        "target_vol": 0.03,
+        "k": 2.0,
+        "lookback_days": 14,
+        "stop_mode": "band",
+        "grid_min": 60
+      },
+      "tf": "1m",
+      "rth_only": false
+    },
+    "first_access": "2026-12-20T12:44:51.494792+00:00",
+    "accesses": [
+      "2026-12-20T12:44:51.494792+00:00"
+    ],
+    "contaminated": false,
+    "note": ""
+  },
+  "multi_speed_momentum|XAUUSD": {
+    "config_hash": "768abb295ba2caeb",
+    "config": {
+      "strategy": "MultiSpeedMomentum",
+      "params": {
+        "speed": 1.0,
+        "entry_z": 1.5,
+        "trail_atr": 4.0
+      },
+      "tf": "15m",
+      "rth_only": false
+    },
+    "first_access": "2026-12-20T12:46:35.773359+00:00",
+    "accesses": [
+      "2026-12-20T12:46:35.773359+00:00"
+    ],
+    "contaminated": false,
+    "note": ""
+  },
+  "volatility_compression|XAUUSD": {
+    "config_hash": "df047232c4aeac04",
+    "config": {
+      "strategy": "VolatilityCompression",
+      "params": {
+        "bbw_pct": 0.2,
+        "range_n": 24,
+        "rr": 3.0,
+        "use_squeeze": true
+      },
+      "tf": "15m",
+      "rth_only": false
+    },
+    "first_access": "2026-12-20T12:47:14.226417+00:00",
+    "accesses": [
+      "2026-12-20T12:47:14.226417+00:00"
+    ],
+    "contaminated": false,
+    "note": ""
+  },
+  "atr_candle_breakout|XAUUSD": {
+    "config_hash": "227fc6d1808d1d03",
+    "config": {
+      "strategy": "ATRCandleBreakout",
+      "params": {
+        "impulse": 2.5,
+        "body": 0.75,
+        "chandelier": 4.0
+      },
+      "tf": "1h",
+      "rth_only": false
+    },
+    "first_access": "2026-12-20T12:47:33.252876+00:00",
+    "accesses": [
+      "2026-12-20T12:47:33.252876+00:00"
+    ],
+    "contaminated": false,
+    "note": ""
+  },
+  "atr_candle_breakout|SPX500": {
+    "config_hash": "c1af4e6964273ad8",
+    "config": {
+      "strategy": "ATRCandleBreakout",
+      "params": {
+        "impulse": 2.5,
+        "body": 0.75,
+        "chandelier": 2.0
+      },
+      "tf": "1h",
+      "rth_only": false
+    },
+    "first_access": "2026-12-20T12:47:50.019645+00:00",
+    "accesses": [
+      "2026-12-20T12:47:50.019645+00:00"
+    ],
+    "contaminated": false,
+    "note": ""
+  },
+  "atr_candle_breakout|NDX100": {
+    "config_hash": "9eb45f9759df0445",
+    "config": {
+      "strategy": "ATRCandleBreakout",
+      "params": {
+        "impulse": 1.5,
+        "body": 0.75,
+        "chandelier": 3.0
+      },
+      "tf": "1h",
+      "rth_only": false
+    },
+    "first_access": "2026-12-20T12:48:08.462515+00:00",
+    "accesses": [
+      "2026-12-20T12:48:08.462515+00:00"
+    ],
+    "contaminated": false,
+    "note": ""
+  },
+  "atr_candle_breakout|DAX40": {
+    "config_hash": "ee1650b807df61a8",
+    "config": {
+      "strategy": "ATRCandleBreakout",
+      "params": {
+        "impulse": 2.0,
+        "body": 0.75,
+        "chandelier": 2.0
+      },
+      "tf": "1h",
+      "rth_only": false
+    },
+    "first_access": "2026-12-20T12:48:23.924179+00:00",
+    "accesses": [
+      "2026-12-20T12:48:23.924179+00:00"
+    ],
+    "contaminated": false,
+    "note": ""
+  },
+  "atr_candle_breakout|EURUSD": {
+    "config_hash": "977b74fcf496e3a5",
+    "config": {
+      "strategy": "ATRCandleBreakout",
+      "params": {
+        "impulse": 2.5,
+        "body": 0.75,
+        "chandelier": 3.0
+      },
+      "tf": "1h",
+      "rth_only": false
+    },
+    "first_access": "2026-12-20T12:48:52.203352+00:00",
+    "accesses": [
+      "2026-12-20T12:48:52.203352+00:00"
+    ],
+    "contaminated": false,
+    "note": ""
+  },
+  "atr_candle_breakout|GBPUSD": {
+    "config_hash": "93db61ce5fee4ab1",
+    "config": {
+      "strategy": "ATRCandleBreakout",
+      "params": {
+        "impulse": 2.0,
+        "body": 0.75,
+        "chandelier": 3.0
+      },
+      "tf": "1h",
+      "rth_only": false
+    },
+    "first_access": "2026-12-20T12:49:21.708625+00:00",
+    "accesses": [
+      "2026-12-20T12:49:21.708625+00:00"
+    ],
+    "contaminated": false,
+    "note": ""
+  },
+  "atr_candle_breakout|BTCUSD": {
+    "config_hash": "227fc6d1808d1d03",
+    "config": {
+      "strategy": "ATRCandleBreakout",
+      "params": {
+        "impulse": 2.5,
+        "body": 0.75,
+        "chandelier": 4.0
+      },
+      "tf": "1h",
+      "rth_only": false
+    },
+    "first_access": "2026-12-20T12:49:37.032240+00:00",
+    "accesses": [
+      "2026-12-20T12:49:37.032240+00:00"
+    ],
+    "contaminated": false,
+    "note": ""
+  },
+  "atr_candle_breakout|ETHUSD": {
+    "config_hash": "227fc6d1808d1d03",
+    "config": {
+      "strategy": "ATRCandleBreakout",
+      "params": {
+        "impulse": 2.5,
+        "body": 0.75,
+        "chandelier": 4.0
+      },
+      "tf": "1h",
+      "rth_only": false
+    },
+    "first_access": "2026-12-20T12:49:54.048006+00:00",
+    "accesses": [
+      "2026-12-20T12:49:54.048006+00:00"
+    ],
+    "contaminated": false,
+    "note": ""
+  },
+  "opening_range_breakout|SPX500": {
+    "config_hash": "ce66dd947cb12f50",
+    "config": {
+      "strategy": "OpeningRangeBreakout",
+      "params": {
+        "or_minutes": 5,
+        "mode": "first_candle",
+        "stop_atr_frac": 0.25
+      },
+      "tf": "1m",
+      "rth_only": true
+    },
+    "first_access": "2026-12-20T12:50:28.989915+00:00",
+    "accesses": [
+      "2026-12-20T12:50:28.989915+00:00"
+    ],
+    "contaminated": false,
+    "note": ""
+  },
+  "opening_range_breakout|NDX100": {
+    "config_hash": "264489c33e3f4f27",
+    "config": {
+      "strategy": "OpeningRangeBreakout",
+      "params": {
+        "or_minutes": 30,
+        "mode": "first_candle",
+        "stop_atr_frac": 0.25
+      },
+      "tf": "1m",
+      "rth_only": true
+    },
+    "first_access": "2026-12-20T12:51:03.399504+00:00",
+    "accesses": [
+      "2026-12-20T12:51:03.399504+00:00"
+    ],
+    "contaminated": false,
+    "note": ""
+  },
+  "opening_range_breakout|DAX40": {
+    "config_hash": "edcb927308149651",
+    "config": {
+      "strategy": "OpeningRangeBreakout",
+      "params": {
+        "session_open": "09:00",
+        "last_entry": "12:00",
+        "or_minutes": 30,
+        "mode": "first_candle",
+        "stop_atr_frac": 0.05
+      },
+      "tf": "1m",
+      "rth_only": true
+    },
+    "first_access": "2026-12-20T12:51:36.031952+00:00",
+    "accesses": [
+      "2026-12-20T12:51:36.031952+00:00"
+    ],
+    "contaminated": false,
+    "note": ""
+  },
+  "intraday_mean_reversion|SPX500": {
+    "config_hash": "f939f560bfa5008a",
+    "config": {
+      "strategy": "IntradayMeanReversion",
+      "params": {
+        "entry_z": 3.0,
+        "z_window": 24,
+        "max_hold": 12
+      },
+      "tf": "5m",
+      "rth_only": true
+    },
+    "first_access": "2026-12-20T12:52:05.516643+00:00",
+    "accesses": [
+      "2026-12-20T12:52:05.516643+00:00"
+    ],
+    "contaminated": false,
+    "note": ""
+  },
+  "tsmom|MULTI_ASSET": {
+    "config_hash": "37f85cfd872fe5a1",
+    "config": {
+      "fn": "tsmom",
+      "params": {
+        "lookback": 126,
+        "rebalance": 5,
+        "target_vol": 0.1
+      }
+    },
+    "first_access": "2026-12-20T12:54:46.643311+00:00",
+    "accesses": [
+      "2026-12-20T12:54:46.643311+00:00"
+    ],
+    "contaminated": false,
+    "note": ""
+  },
+  "overnight_drift|SPY": {
+    "config_hash": "643467a0cbaceb58",
+    "config": {
+      "fn": "overnight_drift",
+      "params": {
+        "ticker": "SPY",
+        "side": "overnight",
+        "filter": "after_down_day"
+      }
+    },
+    "first_access": "2026-12-20T12:54:59.253629+00:00",
+    "accesses": [
+      "2026-12-20T12:54:59.253629+00:00"
+    ],
+    "contaminated": false,
+    "note": ""
+  },
+  "overnight_drift|QQQ": {
+    "config_hash": "c0b55671e28ced5c",
+    "config": {
+      "fn": "overnight_drift",
+      "params": {
+        "ticker": "QQQ",
+        "side": "overnight",
+        "filter": null
+      }
+    },
+    "first_access": "2026-12-20T12:55:11.304041+00:00",
+    "accesses": [
+      "2026-12-20T12:55:11.304041+00:00"
+    ],
+    "contaminated": false,
+    "note": ""
+  },
+  "pairs_trading|SPY_QQQ": {
+    "config_hash": "77d5b2969bcc9096",
+    "config": {
+      "fn": "pairs_trading",
+      "params": {
+        "pair": "SPY_QQQ",
+        "entry_z": 2.0,
+        "formation": 252,
+        "hedge": "kalman"
+      }
+    },
+    "first_access": "2026-12-20T12:56:00.307841+00:00",
+    "accesses": [
+      "2026-12-20T12:56:00.307841+00:00"
+    ],
+    "contaminated": false,
+    "note": ""
+  },
+  "pairs_trading|EUR_GBP": {
+    "config_hash": "8339ae95ebee3e37",
+    "config": {
+      "fn": "pairs_trading",
+      "params": {
+        "pair": "EUR_GBP",
+        "entry_z": 2.5,
+        "formation": 252,
+        "hedge": "kalman"
+      }
+    },
+    "first_access": "2026-12-20T12:56:47.378443+00:00",
+    "accesses": [
+      "2026-12-20T12:56:47.378443+00:00"
+    ],
+    "contaminated": false,
+    "note": ""
+  },
+  "pairs_trading|BTC_ETH": {
+    "config_hash": "d0fcdeceb86233eb",
+    "config": {
+      "fn": "pairs_trading",
+      "params": {
+        "pair": "BTC_ETH",
+        "entry_z": 2.5,
+        "formation": 252,
+        "hedge": "kalman"
+      }
+    },
+    "first_access": "2026-12-20T12:57:16.117293+00:00",
+    "accesses": [
+      "2026-12-20T12:57:16.117293+00:00"
+    ],
+    "contaminated": false,
+    "note": ""
+  },
+  "pairs_trading|GLD_SPY": {
+    "config_hash": "0ac55fc19f71b762",
+    "config": {
+      "fn": "pairs_trading",
+      "params": {
+        "pair": "GLD_SPY",
+        "entry_z": 2.0,
+        "formation": 252,
+        "hedge": "kalman"
+      }
+    },
+    "first_access": "2026-12-20T12:57:58.062059+00:00",
+    "accesses": [
+      "2026-12-20T12:57:58.062059+00:00"
+    ],
+    "contaminated": false,
+    "note": ""
   }
 }
