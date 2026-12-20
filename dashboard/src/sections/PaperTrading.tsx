@@ -1,5 +1,6 @@
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import Plot, { C } from "../components/Plot";
+import ForwardTest from "../components/ForwardTest";
 import { useStudies } from "../components/StudyPicker";
 import { Button, Card, DataTable, ErrorBox, Loading, Note, NumberInput, Stat, Verdict } from "../components/ui";
 import { sendJSON, useApi } from "../lib/api";
@@ -66,6 +67,7 @@ export default function PaperTrading() {
         <div className="rounded-md border border-crit/50 bg-crit/15 p-3 text-sm"><b className="text-crit">⛔ Kill-Switch aktiv:</b> {kill.data.detail}</div>
       )}
       {err && <ErrorBox error={err} />}
+      <ForwardTest />
       <Card title="Steuerung" right={<Button tone={kill.data?.active ? "default" : "danger"} onClick={toggleKill}>{kill.data?.active ? "Kill-Switch zurücksetzen" : "⛔ Kill-Switch auslösen"}</Button>}>
         <div className="flex flex-wrap items-end gap-4">
           <NumberInput label="Replay-Tage" value={days} onChange={setDays} min={1} max={365} />
@@ -127,7 +129,9 @@ export default function PaperTrading() {
                 <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
                   <span className="text-ink2">Peak-Equity</span><span className="tabular">{eur(s.risk.state?.peak_equity)}</span>
                   <span className="text-ink2">Kill-Switch (Lauf)</span><span>{s.risk.state?.killed ? `⛔ ${s.risk.state.kill_reason}` : "✓ inaktiv"}</span>
-                  <span className="text-ink2">Limits</span><code className="text-[11px]">{JSON.stringify(s.risk.limits)}</code>
+                  {Object.entries((s.risk.limits ?? {}) as Record<string, unknown>).map(([k, v]) => (
+                    <Fragment key={k}><span className="text-ink2">{k}</span><span className="tabular break-all">{String(v)}</span></Fragment>
+                  ))}
                 </div>
               )}
             </Card>

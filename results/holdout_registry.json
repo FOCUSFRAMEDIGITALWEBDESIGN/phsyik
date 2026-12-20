@@ -200,12 +200,30 @@
     "note": ""
   },
   "noise_band|DAX40": {
-    "config_hash": null,
-    "accesses": [],
+    "config_hash": "acb2658efcaad344",
+    "accesses": [
+      "2026-12-20T13:24:29.322362+00:00"
+    ],
     "contaminated": true,
     "preguard_notes": [
       "2026-12-20: DAX40 1-minute data contained another index (likely Euro Stoxx 50) from 2020-06-15 to 2023-12-04; the period was removed (RESEARCH_LOG 009). Earlier holdout evaluations used the corrupted data and are void. The new holdout (last 20% of the cleaned trading days) includes 2023-12-04..2025-03-21, real DAX data whose aggregate results were seen in the void evaluation, so it is not a clean final test."
-    ]
+    ],
+    "config": {
+      "strategy": "NoiseBand",
+      "params": {
+        "session_open": "09:00",
+        "first_check": "09:30",
+        "last_entry": "17:00",
+        "k": 1.25,
+        "lookback_days": 14,
+        "stop_mode": "band",
+        "grid_min": 60
+      },
+      "tf": "1m",
+      "rth_only": true
+    },
+    "first_access": "2026-12-20T13:24:29.322362+00:00",
+    "note": ""
   },
   "noise_band|BTCUSD": {
     "config_hash": "b05cfd2560399614",
@@ -329,12 +347,26 @@
     "note": ""
   },
   "atr_candle_breakout|DAX40": {
-    "config_hash": null,
-    "accesses": [],
+    "config_hash": "ee1650b807df61a8",
+    "accesses": [
+      "2026-12-20T13:24:42.575740+00:00"
+    ],
     "contaminated": true,
     "preguard_notes": [
       "2026-12-20: DAX40 1-minute data contained another index (likely Euro Stoxx 50) from 2020-06-15 to 2023-12-04; the period was removed (RESEARCH_LOG 009). Earlier holdout evaluations used the corrupted data and are void. The new holdout (last 20% of the cleaned trading days) includes 2023-12-04..2025-03-21, real DAX data whose aggregate results were seen in the void evaluation, so it is not a clean final test."
-    ]
+    ],
+    "config": {
+      "strategy": "ATRCandleBreakout",
+      "params": {
+        "impulse": 2.0,
+        "body": 0.75,
+        "chandelier": 2.0
+      },
+      "tf": "1h",
+      "rth_only": false
+    },
+    "first_access": "2026-12-20T13:24:42.575740+00:00",
+    "note": ""
   },
   "atr_candle_breakout|EURUSD": {
     "config_hash": "977b74fcf496e3a5",
@@ -451,12 +483,28 @@
     "note": ""
   },
   "opening_range_breakout|DAX40": {
-    "config_hash": null,
-    "accesses": [],
+    "config_hash": "edcb927308149651",
+    "accesses": [
+      "2026-12-20T13:25:13.604596+00:00"
+    ],
     "contaminated": true,
     "preguard_notes": [
       "2026-12-20: DAX40 1-minute data contained another index (likely Euro Stoxx 50) from 2020-06-15 to 2023-12-04; the period was removed (RESEARCH_LOG 009). Earlier holdout evaluations used the corrupted data and are void. The new holdout (last 20% of the cleaned trading days) includes 2023-12-04..2025-03-21, real DAX data whose aggregate results were seen in the void evaluation, so it is not a clean final test."
-    ]
+    ],
+    "config": {
+      "strategy": "OpeningRangeBreakout",
+      "params": {
+        "session_open": "09:00",
+        "last_entry": "12:00",
+        "or_minutes": 30,
+        "mode": "first_candle",
+        "stop_atr_frac": 0.05
+      },
+      "tf": "1m",
+      "rth_only": true
+    },
+    "first_access": "2026-12-20T13:25:13.604596+00:00",
+    "note": ""
   },
   "intraday_mean_reversion|SPX500": {
     "config_hash": "f939f560bfa5008a",
@@ -489,7 +537,8 @@
     },
     "first_access": "2026-12-20T12:54:46.643311+00:00",
     "accesses": [
-      "2026-12-20T12:54:46.643311+00:00"
+      "2026-12-20T12:54:46.643311+00:00",
+      "2026-12-20T13:22:18.110722+00:00"
     ],
     "contaminated": false,
     "note": ""
@@ -506,7 +555,8 @@
     },
     "first_access": "2026-12-20T12:54:59.253629+00:00",
     "accesses": [
-      "2026-12-20T12:54:59.253629+00:00"
+      "2026-12-20T12:54:59.253629+00:00",
+      "2026-12-20T13:22:32.096770+00:00"
     ],
     "contaminated": false,
     "note": ""
@@ -523,7 +573,8 @@
     },
     "first_access": "2026-12-20T12:55:11.304041+00:00",
     "accesses": [
-      "2026-12-20T12:55:11.304041+00:00"
+      "2026-12-20T12:55:11.304041+00:00",
+      "2026-12-20T13:22:46.440318+00:00"
     ],
     "contaminated": false,
     "note": ""
@@ -541,7 +592,8 @@
     },
     "first_access": "2026-12-20T12:56:00.307841+00:00",
     "accesses": [
-      "2026-12-20T12:56:00.307841+00:00"
+      "2026-12-20T12:56:00.307841+00:00",
+      "2026-12-20T13:23:31.778577+00:00"
     ],
     "contaminated": false,
     "note": ""
@@ -559,7 +611,8 @@
     },
     "first_access": "2026-12-20T12:56:47.378443+00:00",
     "accesses": [
-      "2026-12-20T12:56:47.378443+00:00"
+      "2026-12-20T12:56:47.378443+00:00",
+      "2026-12-20T13:24:17.243170+00:00"
     ],
     "contaminated": false,
     "note": ""
@@ -577,7 +630,8 @@
     },
     "first_access": "2026-12-20T12:57:16.117293+00:00",
     "accesses": [
-      "2026-12-20T12:57:16.117293+00:00"
+      "2026-12-20T12:57:16.117293+00:00",
+      "2026-12-20T13:24:46.549361+00:00"
     ],
     "contaminated": false,
     "note": ""
@@ -595,7 +649,8 @@
     },
     "first_access": "2026-12-20T12:57:58.062059+00:00",
     "accesses": [
-      "2026-12-20T12:57:58.062059+00:00"
+      "2026-12-20T12:57:58.062059+00:00",
+      "2026-12-20T13:25:28.432753+00:00"
     ],
     "contaminated": false,
     "note": ""
@@ -774,6 +829,407 @@
     "first_access": "2026-12-20T13:12:58.970336+00:00",
     "accesses": [
       "2026-12-20T13:12:58.970336+00:00"
+    ],
+    "contaminated": false,
+    "note": ""
+  },
+  "post_news_momentum|EURUSD": {
+    "config_hash": "664a5722d609b83e",
+    "config": {
+      "strategy": "PostNewsMomentum",
+      "params": {
+        "z": 7.0,
+        "delay": 1,
+        "hold": 60,
+        "direction": "fade"
+      },
+      "tf": "1m",
+      "rth_only": false
+    },
+    "first_access": "2026-12-20T13:17:46.131969+00:00",
+    "accesses": [
+      "2026-12-20T13:17:46.131969+00:00"
+    ],
+    "contaminated": false,
+    "note": ""
+  },
+  "post_news_momentum|XAUUSD": {
+    "config_hash": "7b7bb5dc4a4b8d6f",
+    "config": {
+      "strategy": "PostNewsMomentum",
+      "params": {
+        "z": 7.0,
+        "delay": 5,
+        "hold": 60,
+        "direction": "fade"
+      },
+      "tf": "1m",
+      "rth_only": false
+    },
+    "first_access": "2026-12-20T13:21:32.599140+00:00",
+    "accesses": [
+      "2026-12-20T13:21:32.599140+00:00"
+    ],
+    "contaminated": false,
+    "note": ""
+  },
+  "post_news_momentum|SPX500": {
+    "config_hash": "ca6115a65e486259",
+    "config": {
+      "strategy": "PostNewsMomentum",
+      "params": {
+        "z": 7.0,
+        "delay": 5,
+        "hold": 60,
+        "direction": "follow"
+      },
+      "tf": "1m",
+      "rth_only": false
+    },
+    "first_access": "2026-12-20T13:23:30.906356+00:00",
+    "accesses": [
+      "2026-12-20T13:23:30.906356+00:00"
+    ],
+    "contaminated": false,
+    "note": ""
+  },
+  "intraday_mean_reversion|BTCUSD": {
+    "config_hash": "f7731f493b7956c4",
+    "config": {
+      "strategy": "IntradayMeanReversion",
+      "params": {
+        "entry_z": 2.0,
+        "z_window": 12,
+        "max_hold": 6
+      },
+      "tf": "5m",
+      "rth_only": false
+    },
+    "first_access": "2026-12-20T13:24:51.636065+00:00",
+    "accesses": [
+      "2026-12-20T13:24:51.636065+00:00"
+    ],
+    "contaminated": false,
+    "note": ""
+  },
+  "hypothesis_engine|DAX40": {
+    "config_hash": "6f8e9f5a0720cc8c",
+    "config": {
+      "hypotheses": [
+        {
+          "symbol": "DAX40",
+          "features": [
+            "mom60",
+            "xasset_mom60"
+          ],
+          "levels": [
+            "H",
+            "L"
+          ],
+          "direction": -1,
+          "horizon": 60,
+          "sample_every": 5
+        }
+      ]
+    },
+    "first_access": "2026-12-20T13:25:38.409875+00:00",
+    "accesses": [
+      "2026-12-20T13:25:38.409875+00:00",
+      "2026-12-20T13:27:46.243061+00:00"
+    ],
+    "contaminated": true,
+    "note": "",
+    "preguard_notes": [
+      "2026-12-20: the same condition (mom60=H & xasset_mom60=L -> short 60m) was the top validated condition in the void v1 DAX scan, whose validation sample included 2019-07-29..2020-06-12, now part of this holdout. Diagnostic (results/hypotheses/DAX40_contamination_diagnostic.json): seen segment Sharpe 3.50, never-used segment 2023-12-04..2025-03-21 Sharpe -0.19 (costs x2: -1.34). RESEARCH_LOG 013."
+    ]
+  },
+  "hypothesis_engine|EURUSD": {
+    "config_hash": "6dd8b9d42d612123",
+    "config": {
+      "hypotheses": [
+        {
+          "symbol": "EURUSD",
+          "features": [
+            "hour",
+            "trend_er"
+          ],
+          "levels": [
+            "6",
+            "H"
+          ],
+          "direction": -1,
+          "horizon": 120,
+          "sample_every": 5
+        },
+        {
+          "symbol": "EURUSD",
+          "features": [
+            "hour",
+            "range_atr"
+          ],
+          "levels": [
+            "12",
+            "H"
+          ],
+          "direction": 1,
+          "horizon": 120,
+          "sample_every": 5
+        },
+        {
+          "symbol": "EURUSD",
+          "features": [
+            "hour",
+            "mom60"
+          ],
+          "levels": [
+            "6",
+            "L"
+          ],
+          "direction": -1,
+          "horizon": 120,
+          "sample_every": 5
+        },
+        {
+          "symbol": "EURUSD",
+          "features": [
+            "hour",
+            "mom60"
+          ],
+          "levels": [
+            "17",
+            "H"
+          ],
+          "direction": -1,
+          "horizon": 120,
+          "sample_every": 5
+        },
+        {
+          "symbol": "EURUSD",
+          "features": [
+            "hour",
+            "mom30"
+          ],
+          "levels": [
+            "6",
+            "H"
+          ],
+          "direction": -1,
+          "horizon": 120,
+          "sample_every": 5
+        },
+        {
+          "symbol": "EURUSD",
+          "features": [
+            "hour",
+            "xasset_mom60"
+          ],
+          "levels": [
+            "6",
+            "L"
+          ],
+          "direction": -1,
+          "horizon": 120,
+          "sample_every": 5
+        },
+        {
+          "symbol": "EURUSD",
+          "features": [
+            "hour",
+            "mom30"
+          ],
+          "levels": [
+            "1",
+            "H"
+          ],
+          "direction": -1,
+          "horizon": 120,
+          "sample_every": 5
+        },
+        {
+          "symbol": "EURUSD",
+          "features": [
+            "hour",
+            "range_atr"
+          ],
+          "levels": [
+            "5",
+            "L"
+          ],
+          "direction": -1,
+          "horizon": 120,
+          "sample_every": 5
+        },
+        {
+          "symbol": "EURUSD",
+          "features": [
+            "session",
+            "mom60"
+          ],
+          "levels": [
+            "off",
+            "H"
+          ],
+          "direction": -1,
+          "horizon": 120,
+          "sample_every": 5
+        },
+        {
+          "symbol": "EURUSD",
+          "features": [
+            "hour",
+            "mom60"
+          ],
+          "levels": [
+            "2",
+            "H"
+          ],
+          "direction": -1,
+          "horizon": 120,
+          "sample_every": 5
+        },
+        {
+          "symbol": "EURUSD",
+          "features": [
+            "hour",
+            "rvol_pct"
+          ],
+          "levels": [
+            "5",
+            "M"
+          ],
+          "direction": -1,
+          "horizon": 120,
+          "sample_every": 5
+        },
+        {
+          "symbol": "EURUSD",
+          "features": [
+            "hour",
+            "range_atr"
+          ],
+          "levels": [
+            "6",
+            "H"
+          ],
+          "direction": -1,
+          "horizon": 120,
+          "sample_every": 5
+        }
+      ]
+    },
+    "first_access": "2026-12-20T13:28:42.897458+00:00",
+    "accesses": [
+      "2026-12-20T13:28:42.897458+00:00"
+    ],
+    "contaminated": false,
+    "note": ""
+  },
+  "hypothesis_engine|GBPUSD": {
+    "config_hash": "4b2151d6c38c2e15",
+    "config": {
+      "hypotheses": [
+        {
+          "symbol": "GBPUSD",
+          "features": [
+            "hour",
+            "mom60"
+          ],
+          "levels": [
+            "17",
+            "H"
+          ],
+          "direction": -1,
+          "horizon": 120,
+          "sample_every": 5
+        },
+        {
+          "symbol": "GBPUSD",
+          "features": [
+            "hour",
+            "gap"
+          ],
+          "levels": [
+            "1",
+            "L"
+          ],
+          "direction": -1,
+          "horizon": 120,
+          "sample_every": 5
+        },
+        {
+          "symbol": "GBPUSD",
+          "features": [
+            "hour",
+            "range_atr"
+          ],
+          "levels": [
+            "12",
+            "H"
+          ],
+          "direction": 1,
+          "horizon": 120,
+          "sample_every": 5
+        },
+        {
+          "symbol": "GBPUSD",
+          "features": [
+            "session",
+            "shock15"
+          ],
+          "levels": [
+            "newyork",
+            "1"
+          ],
+          "direction": 1,
+          "horizon": 120,
+          "sample_every": 5
+        },
+        {
+          "symbol": "GBPUSD",
+          "features": [
+            "session",
+            "mom60"
+          ],
+          "levels": [
+            "off",
+            "H"
+          ],
+          "direction": -1,
+          "horizon": 120,
+          "sample_every": 5
+        }
+      ]
+    },
+    "first_access": "2026-12-20T13:30:31.941824+00:00",
+    "accesses": [
+      "2026-12-20T13:30:31.941824+00:00"
+    ],
+    "contaminated": false,
+    "note": ""
+  },
+  "hypothesis_engine|BTCUSD": {
+    "config_hash": "a63e2eec56a05eaa",
+    "config": {
+      "hypotheses": [
+        {
+          "symbol": "BTCUSD",
+          "features": [
+            "hour",
+            "shock15"
+          ],
+          "levels": [
+            "20",
+            "1"
+          ],
+          "direction": 1,
+          "horizon": 120,
+          "sample_every": 5
+        }
+      ]
+    },
+    "first_access": "2026-12-20T13:31:12.202983+00:00",
+    "accesses": [
+      "2026-12-20T13:31:12.202983+00:00"
     ],
     "contaminated": false,
     "note": ""

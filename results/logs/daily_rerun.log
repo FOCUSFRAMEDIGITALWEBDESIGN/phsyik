@@ -1,0 +1,8 @@
+2026-12-20 13:22:18,530 INFO quant_engine.backtest.study: vector study tsmom MULTI_ASSET -> CANDIDATE (development evidence only; holdout not confirming)
+2026-12-20 13:22:32,182 INFO quant_engine.backtest.study: vector study overnight_drift SPY -> REJECT
+2026-12-20 13:22:46,540 INFO quant_engine.backtest.study: vector study overnight_drift QQQ -> REJECT
+2026-12-20 13:23:35,590 INFO quant_engine.backtest.study: vector study pairs_trading SPY_QQQ -> REJECT
+2026-12-20 13:24:20,670 INFO quant_engine.backtest.study: vector study pairs_trading EUR_GBP -> REJECT
+2026-12-20 13:24:48,407 INFO quant_engine.backtest.study: vector study pairs_trading BTC_ETH -> REJECT
+2026-12-20 13:25:31,322 INFO quant_engine.backtest.study: vector study pairs_trading GLD_SPY -> REJECT
+[('tsmom', 'MULTI_ASSET', 'CANDIDATE (development evidence only; holdout not confirming)'), ('overnight_drift', 'SPY', 'REJECT'), ('overnight_drift', 'QQQ', 'REJECT'), ('pairs_trading', 'SPY_QQQ', 'REJECT'), ('pairs_trading', 'EUR_GBP', 'REJECT'), ('pairs_trading', 'BTC_ETH', 'REJECT'), ('pairs_trading', 'GLD_SPY', 'REJECT')]

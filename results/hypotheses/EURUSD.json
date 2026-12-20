@@ -1,0 +1,600 @@
+{
+ "symbol": "EURUSD",
+ "n_tests_scanned": 9763,
+ "n_validated": 25,
+ "n_tested_as_strategy": 12,
+ "holdout": {
+  "evaluated": true,
+  "boundary": "2020-04-30"
+ },
+ "hypotheses": [
+  {
+   "hypothesis": "hour&trend_er=6&H -> short 120m",
+   "params": {
+    "symbol": "EURUSD",
+    "features": [
+     "hour",
+     "trend_er"
+    ],
+    "levels": [
+     "6",
+     "H"
+    ],
+    "direction": -1,
+    "horizon": 120,
+    "sample_every": 5
+   },
+   "scanner": {
+    "mean_disc": -0.00018117698636612532,
+    "p_up_disc": 0.44643641796291417,
+    "p_adj_bh": 0.00457071232486875,
+    "ev_disc": 6.439106927356426e-05,
+    "mean_val": -0.00018778462141475828,
+    "p_val": 4.160263461869947e-05,
+    "ev_val": 7.099870432219722e-05
+   },
+   "dev_backtest": {
+    "sharpe": 0.3131973038869596,
+    "cagr": 0.008339691499153368,
+    "max_drawdown": -0.10407878356011979,
+    "n_trades": 4119,
+    "win_rate": 0.5103180383588249,
+    "profit_factor": 1.0653213229730092,
+    "expected_value": 4.266739211690809e-05,
+    "psr_0": 0.9184610709782071
+   },
+   "dev_costs_x2_sharpe": -0.5560201567492998,
+   "dsr_all_tests": 0.007702682146707578,
+   "n_trials_for_dsr": 9763,
+   "holdout": {
+    "sharpe": -1.0161797722481847,
+    "total_return": -0.10113044476506361,
+    "n_trades": 1002,
+    "win_rate": 0.47704590818363274,
+    "profit_factor": 0.8176271890302433,
+    "psr_0": 0.010467721418563555,
+    "max_drawdown": -0.10977383933962315
+   },
+   "verdict": "REJECT"
+  },
+  {
+   "hypothesis": "hour&range_atr=12&H -> long 120m",
+   "params": {
+    "symbol": "EURUSD",
+    "features": [
+     "hour",
+     "range_atr"
+    ],
+    "levels": [
+     "12",
+     "H"
+    ],
+    "direction": 1,
+    "horizon": 120,
+    "sample_every": 5
+   },
+   "scanner": {
+    "mean_disc": 0.0001673639001820309,
+    "p_up_disc": 0.5257971014492754,
+    "p_adj_bh": 0.02694617247243482,
+    "ev_disc": 5.057798308946984e-05,
+    "mean_val": 0.00018741787595877524,
+    "p_val": 0.030782845187906624,
+    "ev_val": 7.063195886621418e-05
+   },
+   "dev_backtest": {
+    "sharpe": -0.1522838405067769,
+    "cagr": -0.003639923616737706,
+    "max_drawdown": -0.14311555603562764,
+    "n_trades": 2914,
+    "win_rate": 0.4783802333562114,
+    "profit_factor": 0.9607789588516343,
+    "expected_value": -2.3579424054066735e-05,
+    "psr_0": 0.24770122522146198
+   },
+   "dev_costs_x2_sharpe": -0.9217831064127964,
+   "dsr_all_tests": 3.1024997134282044e-06,
+   "n_trials_for_dsr": 9763,
+   "holdout": {
+    "sharpe": -0.32554955886406495,
+    "total_return": -0.02287016304235423,
+    "n_trades": 360,
+    "win_rate": 0.45555555555555555,
+    "profit_factor": 0.8897377684127337,
+    "psr_0": 0.23302523221743465,
+    "max_drawdown": -0.04488945603771399
+   },
+   "verdict": "REJECT"
+  },
+  {
+   "hypothesis": "hour&mom60=6&L -> short 120m",
+   "params": {
+    "symbol": "EURUSD",
+    "features": [
+     "hour",
+     "mom60"
+    ],
+    "levels": [
+     "6",
+     "L"
+    ],
+    "direction": -1,
+    "horizon": 120,
+    "sample_every": 5
+   },
+   "scanner": {
+    "mean_disc": -0.00019753246580555184,
+    "p_up_disc": 0.4489795918367347,
+    "p_adj_bh": 0.0023610594009915685,
+    "ev_disc": 8.074654871299078e-05,
+    "mean_val": -0.00016770650815622372,
+    "p_val": 0.001748574879179374,
+    "ev_val": 5.092059106366266e-05
+   },
+   "dev_backtest": {
+    "sharpe": 0.5361985735881333,
+    "cagr": 0.013534684870732061,
+    "max_drawdown": -0.05820874585823288,
+    "n_trades": 3566,
+    "win_rate": 0.501402131239484,
+    "profit_factor": 1.1155037624567423,
+    "expected_value": 7.811485372882841e-05,
+    "psr_0": 0.9912276059692383
+   },
+   "dev_costs_x2_sharpe": -0.2777138066401265,
+   "dsr_all_tests": 0.07752538410344277,
+   "n_trials_for_dsr": 9763,
+   "holdout": {
+    "sharpe": -0.4884143053959357,
+    "total_return": -0.04899938901608758,
+    "n_trades": 787,
+    "win_rate": 0.48538754764930114,
+    "profit_factor": 0.8939216362226373,
+    "psr_0": 0.13663251720121466,
+    "max_drawdown": -0.07463675663190161
+   },
+   "verdict": "REJECT"
+  },
+  {
+   "hypothesis": "hour&mom60=17&H -> short 120m",
+   "params": {
+    "symbol": "EURUSD",
+    "features": [
+     "hour",
+     "mom60"
+    ],
+    "levels": [
+     "17",
+     "H"
+    ],
+    "direction": -1,
+    "horizon": 120,
+    "sample_every": 5
+   },
+   "scanner": {
+    "mean_disc": -0.0003355211829477325,
+    "p_up_disc": 0.3745583038869258,
+    "p_adj_bh": 6.139296722905997e-07,
+    "ev_disc": 0.00021873526585517144,
+    "mean_val": -0.0001615393305806849,
+    "p_val": 0.02157504943480696,
+    "ev_val": 4.475341348812385e-05
+   },
+   "dev_backtest": {
+    "sharpe": 0.4293297459525855,
+    "cagr": 0.004981195499356383,
+    "max_drawdown": -0.049993948811683286,
+    "n_trades": 2109,
+    "win_rate": 0.5163584637268848,
+    "profit_factor": 1.1299875479108563,
+    "expected_value": 4.830826471381554e-05,
+    "psr_0": 0.9688818330125826
+   },
+   "dev_costs_x2_sharpe": -1.0740587885070805,
+   "dsr_all_tests": 0.03156243758803071,
+   "n_trials_for_dsr": 9763,
+   "holdout": {
+    "sharpe": -2.1075389790759895,
+    "total_return": -0.05389723262356483,
+    "n_trades": 266,
+    "win_rate": 0.3684210526315789,
+    "profit_factor": 0.4252060423381758,
+    "psr_0": 4.158333619852947e-07,
+    "max_drawdown": -0.05414631692643734
+   },
+   "verdict": "REJECT"
+  },
+  {
+   "hypothesis": "hour&mom30=6&H -> short 120m",
+   "params": {
+    "symbol": "EURUSD",
+    "features": [
+     "hour",
+     "mom30"
+    ],
+    "levels": [
+     "6",
+     "H"
+    ],
+    "direction": -1,
+    "horizon": 120,
+    "sample_every": 5
+   },
+   "scanner": {
+    "mean_disc": -0.00018903888331278987,
+    "p_up_disc": 0.43409155800894644,
+    "p_adj_bh": 0.0017250958017704344,
+    "ev_disc": 7.225296622022881e-05,
+    "mean_val": -0.0001607711908701665,
+    "p_val": 0.0008187216734051849,
+    "ev_val": 4.398527377760544e-05
+   },
+   "dev_backtest": {
+    "sharpe": 0.34534431734536825,
+    "cagr": 0.00924391358888843,
+    "max_drawdown": -0.12602279104301728,
+    "n_trades": 3984,
+    "win_rate": 0.508785140562249,
+    "profit_factor": 1.070005885821176,
+    "expected_value": 4.866686555596647e-05,
+    "psr_0": 0.9363417292569323
+   },
+   "dev_costs_x2_sharpe": -0.49469087624684577,
+   "dsr_all_tests": 0.011910768890234312,
+   "n_trials_for_dsr": 9763,
+   "holdout": {
+    "sharpe": -0.6684176742301465,
+    "total_return": -0.06812243111917293,
+    "n_trades": 945,
+    "win_rate": 0.4973544973544973,
+    "profit_factor": 0.875055516934545,
+    "psr_0": 0.06442715090107995,
+    "max_drawdown": -0.07765361368401968
+   },
+   "verdict": "REJECT"
+  },
+  {
+   "hypothesis": "hour&xasset_mom60=6&L -> short 120m",
+   "params": {
+    "symbol": "EURUSD",
+    "features": [
+     "hour",
+     "xasset_mom60"
+    ],
+    "levels": [
+     "6",
+     "L"
+    ],
+    "direction": -1,
+    "horizon": 120,
+    "sample_every": 5
+   },
+   "scanner": {
+    "mean_disc": -0.0001829566810128785,
+    "p_up_disc": 0.44940856777493604,
+    "p_adj_bh": 0.004248966656597463,
+    "ev_disc": 6.617076392031745e-05,
+    "mean_val": -0.00015684097419197166,
+    "p_val": 0.006113594017166666,
+    "ev_val": 4.00550570994106e-05
+   },
+   "dev_backtest": {
+    "sharpe": 0.2785854296410668,
+    "cagr": 0.006713913340741451,
+    "max_drawdown": -0.10330678531053328,
+    "n_trades": 3668,
+    "win_rate": 0.4904580152671756,
+    "profit_factor": 1.057202135093091,
+    "expected_value": 3.863681078647896e-05,
+    "psr_0": 0.8948672786048564
+   },
+   "dev_costs_x2_sharpe": -0.5761633696100771,
+   "dsr_all_tests": 0.00463206924122939,
+   "n_trials_for_dsr": 9763,
+   "holdout": {
+    "sharpe": -0.5131541445965027,
+    "total_return": -0.05136420119997431,
+    "n_trades": 836,
+    "win_rate": 0.47368421052631576,
+    "profit_factor": 0.8925504313643774,
+    "psr_0": 0.12412574829307776,
+    "max_drawdown": -0.06208722075382689
+   },
+   "verdict": "REJECT"
+  },
+  {
+   "hypothesis": "hour&mom30=1&H -> short 120m",
+   "params": {
+    "symbol": "EURUSD",
+    "features": [
+     "hour",
+     "mom30"
+    ],
+    "levels": [
+     "1",
+     "H"
+    ],
+    "direction": -1,
+    "horizon": 120,
+    "sample_every": 5
+   },
+   "scanner": {
+    "mean_disc": -0.00016907728537170997,
+    "p_up_disc": 0.4569346063032543,
+    "p_adj_bh": 0.012214660388549332,
+    "ev_disc": 5.229136827914891e-05,
+    "mean_val": -0.00015420905876729064,
+    "p_val": 0.020211843959655914,
+    "ev_val": 3.7423141674729576e-05
+   },
+   "dev_backtest": {
+    "sharpe": -0.3258248098968764,
+    "cagr": -0.008259301640380912,
+    "max_drawdown": -0.1720120687047909,
+    "n_trades": 3546,
+    "win_rate": 0.49153976311336717,
+    "profit_factor": 0.9308019153738015,
+    "expected_value": -4.55820976912936e-05,
+    "psr_0": 0.07148786734605865
+   },
+   "dev_costs_x2_sharpe": -1.1701740433722656,
+   "dsr_all_tests": 5.230572198246526e-08,
+   "n_trials_for_dsr": 9763,
+   "holdout": {
+    "sharpe": -0.9493316329227831,
+    "total_return": -0.08641967565563224,
+    "n_trades": 792,
+    "win_rate": 0.4684343434343434,
+    "profit_factor": 0.8104536415755519,
+    "psr_0": 0.01601288375848462,
+    "max_drawdown": -0.08782315759265058
+   },
+   "verdict": "REJECT"
+  },
+  {
+   "hypothesis": "hour&range_atr=5&L -> short 120m",
+   "params": {
+    "symbol": "EURUSD",
+    "features": [
+     "hour",
+     "range_atr"
+    ],
+    "levels": [
+     "5",
+     "L"
+    ],
+    "direction": -1,
+    "horizon": 120,
+    "sample_every": 5
+   },
+   "scanner": {
+    "mean_disc": -0.00021412095366496437,
+    "p_up_disc": 0.4311094996374184,
+    "p_adj_bh": 4.8515431307658844e-05,
+    "ev_disc": 9.733503657240331e-05,
+    "mean_val": -0.0001534794024240804,
+    "p_val": 0.030723554430886608,
+    "ev_val": 3.669348533151934e-05
+   },
+   "dev_backtest": {
+    "sharpe": 0.48376496135075225,
+    "cagr": 0.010086096343009832,
+    "max_drawdown": -0.06852859808840761,
+    "n_trades": 2997,
+    "win_rate": 0.5171838505171839,
+    "profit_factor": 1.115198090208385,
+    "expected_value": 6.923725017217929e-05,
+    "psr_0": 0.9837503530001974
+   },
+   "dev_costs_x2_sharpe": -0.3471432054229553,
+   "dsr_all_tests": 0.04940965027395269,
+   "n_trials_for_dsr": 9763,
+   "holdout": {
+    "sharpe": -0.4229992408466823,
+    "total_return": -0.02575336156569341,
+    "n_trades": 380,
+    "win_rate": 0.48157894736842105,
+    "profit_factor": 0.8733297020376389,
+    "psr_0": 0.17175389314361,
+    "max_drawdown": -0.037961587518229756
+   },
+   "verdict": "REJECT"
+  },
+  {
+   "hypothesis": "session&mom60=off&H -> short 120m",
+   "params": {
+    "symbol": "EURUSD",
+    "features": [
+     "session",
+     "mom60"
+    ],
+    "levels": [
+     "off",
+     "H"
+    ],
+    "direction": -1,
+    "horizon": 120,
+    "sample_every": 5
+   },
+   "scanner": {
+    "mean_disc": -0.0002690166937905975,
+    "p_up_disc": 0.41222586087129104,
+    "p_adj_bh": 2.55903446268439e-10,
+    "ev_disc": 0.00015223077669803645,
+    "mean_val": -0.00014691647233959393,
+    "p_val": 6.063081908251512e-05,
+    "ev_val": 3.0130555247032866e-05
+   },
+   "dev_backtest": {
+    "sharpe": -0.48194920773932554,
+    "cagr": -0.017154811283486726,
+    "max_drawdown": -0.31971678092059974,
+    "n_trades": 10392,
+    "win_rate": 0.4703618167821401,
+    "profit_factor": 0.9363203834688761,
+    "expected_value": -3.249959112290422e-05,
+    "psr_0": 0.015039593504571227
+   },
+   "dev_costs_x2_sharpe": -2.5037537896731967,
+   "dsr_all_tests": 8.352720748562383e-10,
+   "n_trials_for_dsr": 9763,
+   "holdout": {
+    "sharpe": -1.677914302140656,
+    "total_return": -0.18936851163210933,
+    "n_trades": 2142,
+    "win_rate": 0.4481792717086835,
+    "profit_factor": 0.7818876315370057,
+    "psr_0": 0.00010301704296152356,
+    "max_drawdown": -0.19107757344221588
+   },
+   "verdict": "REJECT"
+  },
+  {
+   "hypothesis": "hour&mom60=2&H -> short 120m",
+   "params": {
+    "symbol": "EURUSD",
+    "features": [
+     "hour",
+     "mom60"
+    ],
+    "levels": [
+     "2",
+     "H"
+    ],
+    "direction": -1,
+    "horizon": 120,
+    "sample_every": 5
+   },
+   "scanner": {
+    "mean_disc": -0.00021511718897692666,
+    "p_up_disc": 0.4378236142942025,
+    "p_adj_bh": 0.005053422570907694,
+    "ev_disc": 9.83312718843656e-05,
+    "mean_val": -0.00014202498134971916,
+    "p_val": 0.04540566784931122,
+    "ev_val": 2.52390642571581e-05
+   },
+   "dev_backtest": {
+    "sharpe": 0.16565955446910893,
+    "cagr": 0.0043606678680347954,
+    "max_drawdown": -0.09635003065780567,
+    "n_trades": 3311,
+    "win_rate": 0.505587435819994,
+    "profit_factor": 1.0321110745317508,
+    "expected_value": 2.9102179963688842e-05,
+    "psr_0": 0.7718063254679659
+   },
+   "dev_costs_x2_sharpe": -0.507560559745227,
+   "dsr_all_tests": 0.0009379011911373285,
+   "n_trials_for_dsr": 9763,
+   "holdout": {
+    "sharpe": -0.8407560849109631,
+    "total_return": -0.09051052654730074,
+    "n_trades": 756,
+    "win_rate": 0.46164021164021163,
+    "profit_factor": 0.8284403782728447,
+    "psr_0": 0.028775484106335264,
+    "max_drawdown": -0.09858117459505722
+   },
+   "verdict": "REJECT"
+  },
+  {
+   "hypothesis": "hour&rvol_pct=5&M -> short 120m",
+   "params": {
+    "symbol": "EURUSD",
+    "features": [
+     "hour",
+     "rvol_pct"
+    ],
+    "levels": [
+     "5",
+     "M"
+    ],
+    "direction": -1,
+    "horizon": 120,
+    "sample_every": 5
+   },
+   "scanner": {
+    "mean_disc": -0.0002036808601650651,
+    "p_up_disc": 0.4281330969589527,
+    "p_adj_bh": 7.827676729905564e-05,
+    "ev_disc": 8.689494307250404e-05,
+    "mean_val": -0.00014160366693819675,
+    "p_val": 0.00015648204879239785,
+    "ev_val": 2.4817749845635687e-05
+   },
+   "dev_backtest": {
+    "sharpe": 0.3675090315955534,
+    "cagr": 0.008333470132342091,
+    "max_drawdown": -0.07185213099770782,
+    "n_trades": 3542,
+    "win_rate": 0.5138339920948617,
+    "profit_factor": 1.0744522075495826,
+    "expected_value": 4.89370301212759e-05,
+    "psr_0": 0.9488009553133754
+   },
+   "dev_costs_x2_sharpe": -0.5240670639296847,
+   "dsr_all_tests": 0.014762745199372254,
+   "n_trials_for_dsr": 9763,
+   "holdout": {
+    "sharpe": -0.4202111840582419,
+    "total_return": -0.03391314408434998,
+    "n_trades": 818,
+    "win_rate": 0.4743276283618582,
+    "profit_factor": 0.9133822159046295,
+    "psr_0": 0.1719162377698477,
+    "max_drawdown": -0.055420247542292356
+   },
+   "verdict": "REJECT"
+  },
+  {
+   "hypothesis": "hour&range_atr=6&H -> short 120m",
+   "params": {
+    "symbol": "EURUSD",
+    "features": [
+     "hour",
+     "range_atr"
+    ],
+    "levels": [
+     "6",
+     "H"
+    ],
+    "direction": -1,
+    "horizon": 120,
+    "sample_every": 5
+   },
+   "scanner": {
+    "mean_disc": -0.00020395817205647339,
+    "p_up_disc": 0.438165514664674,
+    "p_adj_bh": 0.0002251577994994442,
+    "ev_disc": 8.717225496391233e-05,
+    "mean_val": -0.00013622950345925852,
+    "p_val": 0.002569936406527439,
+    "ev_val": 1.9443586366697463e-05
+   },
+   "dev_backtest": {
+    "sharpe": 0.38234549536283213,
+    "cagr": 0.01046220200752912,
+    "max_drawdown": -0.11546344656722618,
+    "n_trades": 4579,
+    "win_rate": 0.5070976195675911,
+    "profit_factor": 1.07355907212875,
+    "expected_value": 4.773401078454547e-05,
+    "psr_0": 0.9539144025398358
+   },
+   "dev_costs_x2_sharpe": -0.5670544259215797,
+   "dsr_all_tests": 0.018239157607300435,
+   "n_trials_for_dsr": 9763,
+   "holdout": {
+    "sharpe": -0.43489907651636434,
+    "total_return": -0.047626546499971,
+    "n_trades": 1107,
+    "win_rate": 0.48419150858175247,
+    "profit_factor": 0.9211326288430289,
+    "psr_0": 0.16402152665313252,
+    "max_drawdown": -0.09442733858894836
+   },
+   "verdict": "REJECT"
+  }
+ ]
+}

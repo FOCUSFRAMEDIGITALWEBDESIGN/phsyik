@@ -173,3 +173,147 @@ Regression für die Leistungsabnahme (IS → OOS) brach dann mit `LinAlgError` a
 
 **Korrektur.** Die Steigung wird nur aus endlichen Wertepaaren geschätzt. Der PBO-Wert selbst war nicht
 betroffen.
+
+### 012 · Falsche Annualisierung der Tagesstudien (TSMOM, Krypto-Pairs)
+
+**Befund.** Die Renditereihe der TSMOM-Studie enthält auch Wochenenden, weil Bitcoin und Ethereum täglich
+handeln: im Schnitt 297 Zeilen pro Jahr, seit 2014 rund 365. Die BTC/ETH-Pairs-Studie hat 365 Zeilen pro Jahr.
+Annualisiert wurde aber mit 252. Sharpe, Volatilität und CAGR waren damit zu niedrig ausgewiesen.
+
+Nicht betroffen waren die Prüfgrößen PSR, DSR und PBO (skalenfrei) und die Parameterauswahl (die Rangfolge
+ist skaleninvariant). Die Urteile ändern sich nicht.
+
+**Korrektur.** Tagesstudien annualisieren mit der beobachteten Zeilenzahl pro Jahr der jeweiligen Reihe
+(`metrics.rows_per_year`), getrennt für Entwicklung, Walk-Forward und Holdout. Auch die Jahrestabellen
+(`yearly_table`) nehmen jetzt die Periodenzahl entgegen. Bei den Krypto-Event-Studien, die vor dieser Korrektur
+liefen (Noise Band BTC, ATR BTC/ETH), ist nur die Jahres-Sharpe in der Jahrestabelle noch mit 252 statt 365
+annualisiert. Ihre Gesamtkennzahlen nutzten schon immer 365.
+
+**Neu gerechnet.** Alle Tagesstudien wurden mit derselben eingefrorenen Konfiguration neu berechnet. Die
+Holdout-Registry erlaubt das bei identischem Konfigurations-Hash und protokolliert den Zugriff. TSMOM:
+
+| Kennzahl | vorher (252) | korrigiert |
+|---|---|---|
+| Dev Sharpe | 0,74 | 0,80 |
+| Walk-Forward Sharpe | 0,69 | 0,76 |
+| Holdout Sharpe | 0,36 | 0,44 |
+| Holdout PSR | 0,82 | 0,82 |
+
+### 013 · DAX-Hypothese: positiver Holdout kam nur aus dem kontaminierten Abschnitt
+
+**Befund.** Nach der Datenkorrektur (009) fand der DAX-Scan eine validierte Bedingung:
+`mom60 = hoch & Cross-Asset-Momentum (S&P 500) = niedrig → short für 60 Minuten`.
+
+| Stichprobe | Sharpe | weitere Kennzahlen |
+|---|---|---|
+| Entwicklung | 0,62 | PF 1,15, 1.434 Trades |
+| Entwicklung, doppelte Kosten | 0,04 | |
+| Holdout | 1,86 | +30,6 %, 483 Trades |
+
+Die Deflated Sharpe über alle 5.635 gescannten Tests beträgt nur 0,03. Die damalige Urteilsregel der
+Hypothesen-Engine vergab trotzdem „CANDIDATE“, weil sie nur einen positiven Holdout verlangte.
+
+**Prüfung.** Dieselbe Bedingung war schon die stärkste „validierte“ Bedingung im ungültigen ersten DAX-Scan.
+Dessen Validierungsstichprobe enthielt den Zeitraum 29.07.2019–12.06.2020, der jetzt am Anfang des Holdouts
+liegt. Mit derselben eingefrorenen Regel (gleicher Hash, Zugriff protokolliert) wurde der Holdout aufgeteilt
+(`scripts/dax_hypothesis_diagnostic.py`, Ergebnis `results/hypotheses/DAX40_contamination_diagnostic.json`):
+
+| Abschnitt | Kosten | Sharpe | Rendite | PF | Trades |
+|---|---|---|---|---|---|
+| 07/2019–06/2020 (im ersten Lauf gesehen, inkl. Corona-Crash) | 1× | 3,50 | +32,1 % | 2,36 | 177 |
+| 12/2023–03/2025 (von keinem Scanner je verwendet) | 1× | −0,19 | −1,1 % | 0,96 | 306 |
+| 12/2023–03/2025 | 2× | −1,34 | −7,0 % | 0,76 | 306 |
+
+**Ergebnis.** Die positive Holdout-Performance stammt vollständig aus dem bereits gesehenen Abschnitt, vor
+allem dem Corona-Crash, der eine Short-Regel begünstigt. In nie verwendeten Daten hat die Regel keinen Vorteil.
+**REJECT.** Der Registry-Eintrag `hypothesis_engine|DAX40` ist als kontaminiert markiert.
+
+**Korrektur der Urteilsregel.** Die Hypothesen-Engine verwendet jetzt dieselbe Logik wie die Studien:
+CANDIDATE verlangt eine Deflated Sharpe ≥ 0,95 über alle gescannten Tests und einen positiven Sharpe bei
+doppelten Kosten. ACCEPT verlangt zusätzlich einen positiven Holdout mit PSR ≥ 0,90.
+
+Die Änderung wurde nach Sichtung eines Ergebnisses vorgenommen. Sie macht das Urteil aber nur **strenger**,
+nie milder. Gespeicherte Urteile werden aus den gespeicherten Zahlen neu berechnet (`relabel_all`, ohne
+Datenzugriff); die Änderung steht in `verdict_history`.
+
+### 014 · Vorab registrierter Forward-Test für TSMOM
+
+TSMOM ist die einzige Strategie mit CANDIDATE-Status, und ihr Holdout ist verbraucht. Ein sauberer Test ist nur
+noch mit Daten möglich, die beim Einfrieren der Konfiguration nicht existierten.
+
+`python -m quant_engine forward` legt dafür einmalig `results/paper/forward_tsmom__MULTI_ASSET.json` an. Die
+Datei wird nie überschrieben und ist in Git versioniert. Inhalt:
+
+- Konfiguration: Lookback 126 Handelstage je Markt, Anpassung alle 5 Kalendertage, 10 % Vol-Ziel je Markt.
+- Universum und Kosten.
+- Startdatum 21.12.2026: Es zählen nur Renditen danach.
+- Annahme- und Abbruchregeln:
+  - Annahme frühestens nach 365 Kalendertagen bei positiver Rendite und PSR ≥ 0,90.
+  - Abbruch bei −20 % Drawdown.
+  - Jede Änderung erfordert eine neue Registrierung.
+
+Der Status (`…_status.json`, Dashboard → Live Paper Trading) zeigt die aktuellen Zielpositionen für das
+10.000-€-Paper-Konto und das Signal je Markt.
+
+Stand 20.12.2026, letztes Rebalancing 16.12.2026: alle acht Märkte mit negativem 126-Tage-Momentum, also
+Short-Positionen mit zusammen 0,72-fachem Bruttohebel. Zum Beispiel BTC −30,6 %, Gold (GLD) −13,8 %,
+DAX −0,3 %.
+
+### 015 · Hypothesen-Engine: 19 Bedingungen als Strategie getestet, kein Holdout positiv
+
+**Ablauf.** Die Engine übernimmt jede Scanner-Bedingung, die in beiden Stichproben bestanden hat (Discovery
+BH-signifikant, Validierung gleiches Vorzeichen mit p < 0,05, positiver EV nach Kosten). Jede Bedingung wird
+mit eingefrorener Regel als Strategie im Event-Backtester getestet: Einstieg zur nächsten Minute nach dem
+Signal, fester Horizont, Kosten je Tageszeit. Die Deflated Sharpe rechnet mit der Zahl **aller** gescannten
+Tests des Marktes (5.238 bis 11.457) als Versuchszahl.
+
+| Markt | gescannt | validiert | als Strategie getestet | Dev-Sharpe > 0 | Holdout-Rendite > 0 | Urteil |
+|---|---|---|---|---|---|---|
+| SPX500 | 5.243 | 0 | 0 | – | – | – |
+| NDX100 | 5.238 | 0 | 0 | – | – | – |
+| DAX40 | 5.635 | 1 | 1 | 1 | 1 (nur kontaminierter Teil, 013) | REJECT |
+| XAUUSD | 9.648 | 0 | 0 | – | – | – |
+| EURUSD | 9.763 | 25 | 12 | 9 | 0 | 12 × REJECT |
+| GBPUSD | 9.762 | 5 | 5 | 2 | 0 | 5 × REJECT |
+| BTCUSD | 11.457 | 1 | 1 | 1 | 0 | REJECT |
+| ETHUSD | 11.457 | 0 | 0 | – | – | – |
+
+Bei EURUSD gab es 25 validierte Zeilen, davon 24 verschiedene Bedingungen (eine Bedingung war für zwei
+Horizonte validiert; behalten wird der Horizont mit dem höchsten Validierungs-EV). Die Engine testet je Markt
+höchstens 12, sortiert nach Validierungs-EV. Diese Obergrenze stand vor dem Lauf fest.
+
+**Befund.**
+
+- Keine Bedingung übersteht doppelte Kosten in der Entwicklung (Sharpe bei 2× Kosten durchweg negativ,
+  −0,28 bis −2,98).
+- Die höchste Deflated Sharpe ist 0,092 (GBPUSD, Stunde 17 & hohes 60-Minuten-Momentum → short). Schwelle
+  0,95.
+- Alle 18 Holdouts außerhalb des DAX sind negativ: Sharpe −0,23 bis −2,36, Rendite −1,9 % bis −29,4 %.
+- 6 der 18 Bedingungen hatten schon im Event-Backtest der Entwicklungsdaten negative Sharpe, obwohl der
+  Scanner sie nach Kosten als positiv auswies. Scanner und Backtester messen Verschiedenes:
+  - Der Scanner rechnet vom Schlusskurs der Signalminute und mit dem Basisspread ohne Tageszeit-Aufschlag.
+  - Der Backtester füllt zur Eröffnung der nächsten Minute und nimmt den Spread dieser Tageszeit.
+  - Der Scanner zählt jedes Signal, auch überlappende. Der Backtester hält höchstens eine Position; Signale
+    während einer offenen Position verfallen.
+
+  Bei 120-Minuten-Effekten von wenigen Basispunkten reicht das, um das Vorzeichen zu drehen.
+
+**Schluss.** Die Kombination aus BH-Korrektur und zeitlich getrennter Validierung filtert viel heraus (über
+68.000 Tests → 32 validiert), aber nicht genug: Was übrig bleibt, ist auf neuen Daten negativ. Die
+intraday-Bedingungsstatistik liefert in diesen Daten keine handelbare Strategie. Alle Bedingungen sind
+verworfen.
+
+### 016 · ML-Benchmark „Momentum-Logit" war identisch mit der Basisrate
+
+**Befund.** Der einfache Vergleichsmaßstab der ML-Studie, eine logistische Regression nur auf dem
+60-Minuten-Momentum, lieferte für SPX500 exakt dieselben Werte wie die Basisrate (Log-Loss 0,69073, gleiche
+Trades). Ursache: Das Merkmal wurde nicht standardisiert. Bei Werten um 10⁻³ drückt die L2-Strafe der
+Standard-Logit-Regression die Steigung auf praktisch null, die Vorhersage ist dann der Anteil der Aufwärts-
+bewegungen im Training.
+
+**Korrektur.** `StandardScaler` vor der Benchmark-Regression. Zusätzlich annualisiert die Tagessharpe der
+ML-Handelssignale jetzt mit der beobachteten Zahl der Handelstage (wie 012), nicht fest mit 252.
+
+**Auswirkung.** Der erste ML-Lauf (nur SPX500 fertig) wurde abgebrochen, alle Märkte neu gerechnet. Die
+anderen Modelle waren nicht betroffen (die logistische Regression mit allen Merkmalen war schon
+standardisiert).

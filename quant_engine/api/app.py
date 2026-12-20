@@ -244,6 +244,23 @@ def paper_kill_reset():
     return {"active": False}
 
 
+@app.get("/api/paper/forward")
+def paper_forward():
+    from ..paper.forward import load_status
+
+    st = load_status()
+    if st is None:
+        raise HTTPException(404, "no forward test registered - run `python -m quant_engine forward`")
+    return _clean(st)
+
+
+@app.post("/api/paper/forward/update")
+def paper_forward_update():
+    from ..paper.forward import update
+
+    return _clean(update(refresh_data=False))
+
+
 @app.get("/api/paper/brokers")
 def paper_brokers():
     from ..paper.broker import available_brokers

@@ -38,3 +38,10 @@ numpy.linalg.LinAlgError: SVD did not converge in Linear Least Squares
 2026-12-20 13:10:10,008 INFO quant_engine.research.runner: DONE fix_reversal EURUSD REJECT
 2026-12-20 13:13:00,494 INFO quant_engine.backtest.study: study fix_reversal GBPUSD -> REJECT (170s)
 2026-12-20 13:13:00,507 INFO quant_engine.research.runner: DONE fix_reversal GBPUSD REJECT
+2026-12-20 13:17:52,435 INFO quant_engine.backtest.study: study post_news_momentum EURUSD -> REJECT (292s)
+2026-12-20 13:17:52,443 INFO quant_engine.research.runner: DONE post_news_momentum EURUSD REJECT
+2026-12-20 13:21:35,885 INFO quant_engine.backtest.study: study post_news_momentum XAUUSD -> REJECT (223s)
+2026-12-20 13:21:35,893 INFO quant_engine.research.runner: DONE post_news_momentum XAUUSD REJECT
+2026-12-20 13:23:33,630 INFO quant_engine.backtest.study: study post_news_momentum SPX500 -> REJECT (118s)
+2026-12-20 13:23:33,638 INFO quant_engine.research.runner: DONE post_news_momentum SPX500 REJECT
+[('intraday_mean_reversion', 'XAUUSD', 'REJECT', 88), ('intraday_mean_reversion', 'BTCUSD', 'ERROR', 22), ('fix_reversal', 'XAUUSD', 'REJECT', 125), ('fix_reversal', 'EURUSD', 'REJECT', 197), ('fix_reversal', 'GBPUSD', 'REJECT', 170), ('post_news_momentum', 'EURUSD', 'REJECT', 292), ('post_news_momentum', 'XAUUSD', 'REJECT', 223), ('post_news_momentum', 'SPX500', 'REJECT', 118)]

@@ -75,6 +75,37 @@ class ConditionalRule(Strategy):
         return None
 
 
+def hypothesis_verdict(rec: dict) -> str:
+    """Same logic as the strategy studies (RESEARCH_LOG 013): development evidence must survive the
+    deflation over *all* scanned tests (DSR >= 0.95) and doubled costs; the holdout then confirms
+    (ACCEPT) or not (CANDIDATE). An earlier version labelled CANDIDATE on a positive holdout Sharpe
+    alone, without the DSR gate."""
+    dev_ok = ((rec["dev_backtest"].get("sharpe") or 0) > 0 and (rec.get("dev_costs_x2_sharpe") or 0) > 0
+              and (rec.get("dsr_all_tests") or 0) >= 0.95)
+    h = rec.get("holdout") or {}
+    if dev_ok and (h.get("total_return") or 0) > 0 and (h.get("psr_0") or 0) >= 0.90:
+        return "ACCEPT"
+    return "CANDIDATE" if dev_ok else "REJECT"
+
+
+def relabel_all() -> dict:
+    """Recompute verdicts of stored hypothesis reports from their stored numbers (no data access)."""
+    changed = {}
+    for p in sorted(HYP_DIR.glob("*.json")):
+        if p.name.endswith("_diagnostic.json"):
+            continue
+        rep = json.loads(p.read_text())
+        for rec in rep.get("hypotheses", []):
+            v = hypothesis_verdict(rec)
+            if v != rec.get("verdict"):
+                changed[f"{rep['symbol']}: {rec['hypothesis']}"] = (rec.get("verdict"), v)
+                rec.setdefault("verdict_history", []).append({"old": rec.get("verdict"), "new": v,
+                                                              "reason": "harmonised verdict rule (RESEARCH_LOG 013)"})
+                rec["verdict"] = v
+        p.write_text(json.dumps(rep, indent=1, default=lambda x: None))
+    return changed
+
+
 def generate_and_test(symbol: str, max_hypotheses: int = 12, evaluate_holdout: bool = True) -> dict:
     """Turn validated scanner conditions into strategies and test them."""
     scan_path = RESULTS_DIR / "scanner" / f"{symbol}_scan.parquet"
@@ -140,14 +171,7 @@ def generate_and_test(symbol: str, max_hypotheses: int = 12, evaluate_holdout: b
         else:
             hold_res = {"evaluated": False, "refused": True}
     for rec in out:
-        dev_ok = (rec["dev_backtest"]["sharpe"] or 0) > 0 and (rec["dev_costs_x2_sharpe"] or 0) > 0
-        h = rec.get("holdout", {})
-        if dev_ok and (rec["dsr_all_tests"] or 0) > 0.95 and (h.get("psr_0") or 0) > 0.9:
-            rec["verdict"] = "ACCEPT"
-        elif dev_ok and (h.get("sharpe") or 0) > 0:
-            rec["verdict"] = "CANDIDATE"
-        else:
-            rec["verdict"] = "REJECT"
+        rec["verdict"] = hypothesis_verdict(rec)
     report = {"symbol": symbol, "n_tests_scanned": n_tests_total, "n_validated": int(T["validated"].sum()),
               "n_tested_as_strategy": len(out), "holdout": hold_res, "hypotheses": out}
     (HYP_DIR / f"{symbol}.json").write_text(json.dumps(report, indent=1, default=lambda x: None))

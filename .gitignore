@@ -1,7 +1,8 @@
 # data (large, reproducible via `python -m quant_engine download`)
 /data/
 results/cache/
-results/paper/
+results/paper/*
+!results/paper/forward_*.json
 *.duckdb
 *.duckdb.wal
 __pycache__/

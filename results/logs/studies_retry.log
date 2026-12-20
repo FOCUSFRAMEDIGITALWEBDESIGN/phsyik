@@ -1,0 +1,3 @@
+2026-12-20 13:24:53,547 INFO quant_engine.backtest.study: study intraday_mean_reversion BTCUSD -> REJECT (62s)
+2026-12-20 13:24:53,548 INFO quant_engine.research.runner: DONE intraday_mean_reversion BTCUSD REJECT
+[('intraday_mean_reversion', 'BTCUSD', 'REJECT', 62)]

@@ -5,8 +5,8 @@
  "timeframe": "1d",
  "description": "Hold SPY overnight only (close->open), dividend-adjusted, 2 trades/day.",
  "strategy": "overnight_drift",
- "generated": "2026-12-20T12:54:59.307866+00:00",
- "runtime_s": 12.3,
+ "generated": "2026-12-20T13:22:32.155804+00:00",
+ "runtime_s": 13.6,
  "data": {
   "start": "2000-01-04",
   "end": "2026-12-18",
@@ -47,6 +47,10 @@
   "filter": "after_down_day"
  },
  "selected_label": "filter=after_down_day",
+ "periods_per_year": {
+  "dev": 252,
+  "walk_forward": 252
+ },
  "dev": {
   "summary": {
    "start": "2000-01-03",
@@ -14873,7 +14877,8 @@
     "max_dd": -0.053237498482710754,
     "days": 13
    }
-  }
+  },
+  "periods_per_year": 252
  },
  "checks": {
   "wf_oos_sharpe_positive": true,

@@ -19,7 +19,7 @@ from ..config import RESULTS_DIR, SEED
 from ..data.instruments import get_instrument
 from ..data.store import load_bars, risk_free_daily
 from .engine import BacktestConfig, Backtester
-from .metrics import probabilistic_sharpe, sharpe, summarize, yearly_table
+from .metrics import rows_per_year, probabilistic_sharpe, sharpe, summarize, yearly_table
 from .robustness import (crisis_performance, mc_block_bootstrap_returns, mc_trade_resample,
                          random_omission, remove_top_trades, stress_suite)
 from .validation import (HoldoutGuard, deflated_sharpe, pbo_cscv, split_dev_holdout,
@@ -164,7 +164,7 @@ def run_study(study: str, strategy_cls, grid: dict, instrument: str, tf: str = "
             h2r = h2.daily_returns[h2.daily_returns.index >= boundary]
             holdout = {"evaluated": True, "boundary": str(boundary.date()), "summary": hsum,
                        "costs_x2_sharpe": sharpe(h2r, periods), "costs_x2_total_return": float(np.prod(1 + h2r) - 1),
-                       "equity": _equity_points(hr), "yearly": yearly_table(hr).reset_index().to_dict("records"),
+                       "equity": _equity_points(hr), "yearly": yearly_table(hr, periods).reset_index().to_dict("records"),
                        "crises": crisis_performance(hr), "registry": guard.reg.get(f"{study}|{instrument}")}
             pd.DataFrame({"ret": hr}).to_parquet(STUDY_DIR / f"{study}__{instrument}__holdout_daily.parquet")
         else:
@@ -201,7 +201,7 @@ def run_study(study: str, strategy_cls, grid: dict, instrument: str, tf: str = "
                  "vwap_proxy": not inst.has_volume},
         "cost_model": inst.cost.__dict__, "grid": grid, "n_trials": len(combos),
         "grid_results": grid_df.to_dict("records"), "selected_params": best, "selected_label": best_lab,
-        "dev": {"summary": dev_sum, "yearly": yearly_table(res.daily_returns).reset_index().to_dict("records"),
+        "dev": {"summary": dev_sum, "yearly": yearly_table(res.daily_returns, periods).reset_index().to_dict("records"),
                 "equity": _equity_points(res.daily_returns)},
         "walk_forward": {"summary": wf_sum, "selections": wf["selections"],
                          "equity": _equity_points(wf_r) if len(wf_r) else {}},
@@ -257,7 +257,7 @@ def _trade_hist(trades: pd.DataFrame) -> dict:
 
 
 # =========================================================================== vectorised daily studies
-def run_vector_study(study: str, fn, grid: dict, label: str, periods: int = 252, base_params: dict | None = None,
+def run_vector_study(study: str, fn, grid: dict, label: str, periods: int | None = None, base_params: dict | None = None,
                      n_mc: int = 10_000, description: str = "", evaluate_holdout: bool = True,
                      reference: dict | None = None) -> dict:
     """Same validation protocol as ``run_study`` for vectorised daily strategies.
@@ -274,7 +274,10 @@ def run_vector_study(study: str, fn, grid: dict, label: str, periods: int = 252,
     outs = [fn(p, end=boundary) for p in combos]
     R = pd.DataFrame({lab: o["returns"] for lab, o in zip(labels, outs)}).fillna(0.0)
     R = R[R.index < boundary]
-    grid_df = pd.DataFrame([{"label": lab, **{k: p[k] for k in varying}, "sharpe": sharpe(R[lab], periods),
+    # annualisation: observed rows per year of each series unless given (TSMOM mixes 5- and 7-day calendars)
+    ppy = (lambda s: periods) if periods is not None else (lambda s: rows_per_year(s.index))
+    periods_dev = ppy(R)
+    grid_df = pd.DataFrame([{"label": lab, **{k: p[k] for k in varying}, "sharpe": sharpe(R[lab], periods_dev),
                              "total_return": float(np.prod(1 + R[lab]) - 1),
                              "n_trades": int(len(o["trades"]))} for lab, p, o in zip(labels, combos, outs)])
     wins = walk_forward_windows(R.index, 756, 252)
@@ -283,20 +286,20 @@ def run_vector_study(study: str, fn, grid: dict, label: str, periods: int = 252,
     else:
         wf = {"oos_returns": R.iloc[:, 0][R.index >= wins[0].test_start] if wins else R.iloc[:, 0], "selections": []}
     wf_r = wf["oos_returns"]
-    wf_sum = summarize(wf_r, None, periods) if len(wf_r) > 20 else {}
+    wf_sum = summarize(wf_r, None, ppy(wf_r)) if len(wf_r) > 20 else {}
     pbo = pbo_cscv(R.to_numpy(), S=16) if R.shape[1] >= 4 else {"pbo": None, "note": "grid too small"}
     best_lab = grid_df.sort_values("sharpe", ascending=False).iloc[0]["label"]
     best = combos[labels.index(best_lab)]
-    trial_sr = [x / math.sqrt(periods) for x in grid_df["sharpe"]]
+    trial_sr = [x / math.sqrt(periods_dev) for x in grid_df["sharpe"]]
     dsr = deflated_sharpe(R[best_lab], n_trials=len(combos), trial_sharpes=trial_sr if len(combos) > 1 else None)
     dev_r = R[best_lab]
-    dev_sum = summarize(dev_r, None, periods)
+    dev_sum = summarize(dev_r, None, periods_dev)
     stress = {}
     for nm, cm in (("base", 1.0), ("costs_x2", 2.0), ("costs_x3", 3.0)):
         rr = fn(best, end=boundary, cost_mult=cm)["returns"]
         rr = rr[rr.index < boundary]
-        stress[nm] = {"sharpe": sharpe(rr, periods), "total_return": float(np.prod(1 + rr.fillna(0)) - 1)}
-    robustness = {"mc_block_bootstrap": mc_block_bootstrap_returns(dev_r, n_sims=n_mc, periods=periods),
+        stress[nm] = {"sharpe": sharpe(rr, periods_dev), "total_return": float(np.prod(1 + rr.fillna(0)) - 1)}
+    robustness = {"mc_block_bootstrap": mc_block_bootstrap_returns(dev_r, n_sims=n_mc, periods=periods_dev),
                   "crises_dev": crisis_performance(dev_r)}
     holdout = {"evaluated": False}
     if evaluate_holdout:
@@ -306,9 +309,11 @@ def run_vector_study(study: str, fn, grid: dict, label: str, periods: int = 252,
             hr = hr[hr.index >= boundary]
             h2 = fn(best, start=boundary, cost_mult=2.0)["returns"]
             h2 = h2[h2.index >= boundary]
-            holdout = {"evaluated": True, "boundary": str(boundary.date()), "summary": summarize(hr, None, periods),
-                       "costs_x2_sharpe": sharpe(h2, periods), "equity": _equity_points(hr),
-                       "yearly": yearly_table(hr).reset_index().to_dict("records"), "crises": crisis_performance(hr)}
+            periods_ho = ppy(hr)
+            holdout = {"evaluated": True, "boundary": str(boundary.date()), "summary": summarize(hr, None, periods_ho),
+                       "costs_x2_sharpe": sharpe(h2, periods_ho), "equity": _equity_points(hr),
+                       "yearly": yearly_table(hr, periods_ho).reset_index().to_dict("records"),
+                       "crises": crisis_performance(hr), "periods_per_year": periods_ho}
         else:
             holdout = {"evaluated": False, "refused": True}
     checks = {
@@ -332,7 +337,8 @@ def run_vector_study(study: str, fn, grid: dict, label: str, periods: int = 252,
                        "holdout_boundary": str(boundary.date())},
               "grid": grid, "n_trials": len(combos), "grid_results": grid_df.to_dict("records"),
               "selected_params": best, "selected_label": best_lab,
-              "dev": {"summary": dev_sum, "yearly": yearly_table(dev_r).reset_index().to_dict("records"),
+              "periods_per_year": {"dev": periods_dev, "walk_forward": ppy(wf_r) if len(wf_r) else None},
+              "dev": {"summary": dev_sum, "yearly": yearly_table(dev_r, periods_dev).reset_index().to_dict("records"),
                       "equity": _equity_points(dev_r)},
               "walk_forward": {"summary": wf_sum, "selections": wf["selections"],
                                "equity": _equity_points(wf_r) if len(wf_r) else {}},

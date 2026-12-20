@@ -28,6 +28,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
+from ..backtest.metrics import rows_per_year
 from ..backtest.validation import split_dev_holdout
 from ..config import RESULTS_DIR, SEED
 from ..data.instruments import get_instrument
@@ -133,9 +134,13 @@ def walk_forward_ml(symbol: str, horizon: int = 60, grid: int = 15, test_years: 
         out = pd.DataFrame({"y": yte, "ret": te["y"].to_numpy(), "year": ty}, index=te.index)
         out["base_rate"] = ytr.mean()
         from sklearn.linear_model import LogisticRegression
+        from sklearn.pipeline import make_pipeline
+        from sklearn.preprocessing import StandardScaler
 
+        # simple benchmark: one-feature logit on 60-min momentum. The feature is standardised first; unscaled
+        # (|mom60| ~ 1e-3) the L2 penalty shrinks the slope to ~0 and the benchmark collapses to the base rate.
         mom_feat = feats.index("mom60") if "mom60" in feats else 0
-        bm = LogisticRegression().fit(Xtr[:, [mom_feat]], ytr)
+        bm = make_pipeline(StandardScaler(), LogisticRegression()).fit(Xtr[:, [mom_feat]], ytr)
         out["momentum_logit"] = bm.predict_proba(Xte[:, [mom_feat]])[:, 1]
         for name, m in _models().items():
             with warnings.catch_warnings():
@@ -186,7 +191,7 @@ def walk_forward_ml(symbol: str, horizon: int = 60, grid: int = 15, test_years: 
             r[f"trade_m{int(margin * 100)}"] = {
                 "n_trades": int(np.abs(sig[ok]).sum()), "mean_net_bps": float(pnl[sig[ok] != 0].mean() * 1e4) if (sig[ok] != 0).any() else 0.0,
                 "hit_rate": float(np.mean(np.sign(P["ret"].to_numpy()[ok][sig[ok] != 0]) == sig[ok][sig[ok] != 0])) if (sig[ok] != 0).any() else None,
-                "daily_sharpe_ann": float(daily.mean() / daily.std() * np.sqrt(252)) if daily.std() > 0 else 0.0}
+                "daily_sharpe_ann": float(daily.mean() / daily.std() * np.sqrt(rows_per_year(daily.index))) if daily.std() > 0 else 0.0}
         res[mcol] = r
     # calibration (reliability) for the best tree model
     calib = {}

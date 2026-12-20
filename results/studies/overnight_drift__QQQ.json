@@ -5,8 +5,8 @@
  "timeframe": "1d",
  "description": "Hold QQQ overnight only.",
  "strategy": "overnight_drift",
- "generated": "2026-12-20T12:55:11.352288+00:00",
- "runtime_s": 12.0,
+ "generated": "2026-12-20T13:22:46.506639+00:00",
+ "runtime_s": 14.3,
  "data": {
   "start": "2000-01-04",
   "end": "2026-12-18",
@@ -47,6 +47,10 @@
   "filter": null
  },
  "selected_label": "filter=None",
+ "periods_per_year": {
+  "dev": 252,
+  "walk_forward": 252
+ },
  "dev": {
   "summary": {
    "start": "2000-01-03",
@@ -14873,7 +14877,8 @@
     "max_dd": -0.07220633326176806,
     "days": 13
    }
-  }
+  },
+  "periods_per_year": 252
  },
  "checks": {
   "wf_oos_sharpe_positive": true,

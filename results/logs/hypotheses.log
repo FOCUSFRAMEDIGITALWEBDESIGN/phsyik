@@ -1,0 +1,8 @@
+SPX500 []
+NDX100 []
+DAX40 [('mom60&xasset_mom60=H&L -> short 60m', 'CANDIDATE')]
+XAUUSD []
+EURUSD [('hour&trend_er=6&H -> short 120m', 'REJECT'), ('hour&range_atr=12&H -> long 120m', 'REJECT'), ('hour&mom60=6&L -> short 120m', 'REJECT'), ('hour&mom60=17&H -> short 120m', 'REJECT'), ('hour&mom30=6&H -> short 120m', 'REJECT'), ('hour&xasset_mom60=6&L -> short 120m', 'REJECT'), ('hour&mom30=1&H -> short 120m', 'REJECT'), ('hour&range_atr=5&L -> short 120m', 'REJECT'), ('session&mom60=off&H -> short 120m', 'REJECT'), ('hour&mom60=2&H -> short 120m', 'REJECT'), ('hour&rvol_pct=5&M -> short 120m', 'REJECT'), ('hour&range_atr=6&H -> short 120m', 'REJECT')]
+GBPUSD [('hour&mom60=17&H -> short 120m', 'REJECT'), ('hour&gap=1&L -> short 120m', 'REJECT'), ('hour&range_atr=12&H -> long 120m', 'REJECT'), ('session&shock15=newyork&1 -> long 120m', 'REJECT'), ('session&mom60=off&H -> short 120m', 'REJECT')]
+BTCUSD [('hour&shock15=20&1 -> long 120m', 'REJECT')]
+ETHUSD []

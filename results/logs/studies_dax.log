@@ -1,0 +1,7 @@
+2026-12-20 13:24:29,739 INFO quant_engine.backtest.study: study noise_band DAX40 -> REJECT (38s)
+2026-12-20 13:24:29,740 INFO quant_engine.research.runner: DONE noise_band DAX40 REJECT
+2026-12-20 13:24:42,742 INFO quant_engine.backtest.study: study atr_candle_breakout DAX40 -> REJECT (13s)
+2026-12-20 13:24:42,744 INFO quant_engine.research.runner: DONE atr_candle_breakout DAX40 REJECT
+2026-12-20 13:25:14,148 INFO quant_engine.backtest.study: study opening_range_breakout DAX40 -> REJECT (31s)
+2026-12-20 13:25:14,153 INFO quant_engine.research.runner: DONE opening_range_breakout DAX40 REJECT
+[('noise_band', 'DAX40', 'REJECT', 38), ('atr_candle_breakout', 'DAX40', 'REJECT', 13), ('opening_range_breakout', 'DAX40', 'REJECT', 31)]

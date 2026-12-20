@@ -2,13 +2,13 @@
 
 Erzeugt von `scripts/summarize_studies.py` aus `results/studies/*.json`. Alle Kennzahlen sind nach Kosten (Spread, Slippage, Kommission, Finanzierung). Sharpe annualisiert. *Dev* = Entwicklungsdaten (erste 80 %), *WF* = Walk-Forward-OOS innerhalb Dev, *Holdout* = letzte 20 %, genau einmal ausgewertet.
 
-Anzahl Studien: **25** — ACCEPT: 0, CANDIDATE: 1, REJECT: 24
+Anzahl Studien: **34** — ACCEPT: 0, CANDIDATE: 1, REJECT: 33
 
 ## Übersicht
 
 | Studie | Markt | TF | Dev Sharpe | WF Sharpe | WF PSR | DSR | PBO | Kosten×2 Sharpe | Holdout Sharpe | Holdout PSR | Holdout Rendite | Urteil |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| tsmom | MULTI_ASSET | 1d | 0.74 | 0.69 | 1.00 | 1.00 | 0.36 | 0.73 | 0.36 | 0.82 | 9.2% | **CANDIDATE (development evidence only; holdout not confirming)** |
+| tsmom | MULTI_ASSET | 1d | 0.80 | 0.75 | 1.00 | 1.00 | 0.36 | 0.79 | 0.44 | 0.82 | 9.2% | **CANDIDATE (development evidence only; holdout not confirming)** |
 | atr_candle_breakout | ETHUSD | 1h | 0.66 | 0.70 | 0.95 | 0.11 | 0.13 | 0.40 | 0.88 | 0.89 | 57.6% | **REJECT** |
 | noise_band | NDX100 | 1m | 0.55 | 0.60 | 0.97 | 0.65 | 0.05 | -0.14 | 0.58 | 0.84 | 15.9% | **REJECT** |
 | overnight_drift | QQQ | 1d | 0.32 | 0.59 | 0.99 | 0.87 | – | -0.20 | 0.18 | 0.66 | 8.4% | **REJECT** |
@@ -16,22 +16,31 @@ Anzahl Studien: **25** — ACCEPT: 0, CANDIDATE: 1, REJECT: 24
 | overnight_drift | SPY | 1d | 0.19 | 0.29 | 0.89 | 0.76 | – | -0.19 | 0.37 | 0.80 | 14.3% | **REJECT** |
 | atr_candle_breakout | BTCUSD | 1h | 0.54 | 0.21 | 0.68 | 0.03 | 0.21 | 0.22 | -1.93 | 0.01 | -51.3% | **REJECT** |
 | atr_candle_breakout | EURUSD | 1h | 0.38 | 0.14 | 0.72 | 0.40 | 0.24 | 0.07 | 0.09 | 0.58 | 1.2% | **REJECT** |
+| atr_candle_breakout | DAX40 | 1h | 0.44 | 0.14 | 0.63 | 0.55 | 0.13 | 0.21 | 0.12 | 0.57 | 1.6% | **REJECT** |
 | noise_band | SPX500 | 1m | 0.39 | 0.05 | 0.56 | 0.33 | 0.17 | -0.24 | 0.24 | 0.66 | 5.8% | **REJECT** |
-| pairs_trading | EUR_GBP | 1d | 0.52 | 0.03 | 0.54 | 0.47 | 0.37 | 0.51 | 0.25 | 0.73 | 0.1% | **REJECT** |
+| pairs_trading | EUR_GBP | 1d | 0.53 | 0.03 | 0.54 | 0.47 | 0.37 | 0.52 | 0.25 | 0.73 | 0.1% | **REJECT** |
 | opening_range_breakout | NDX100 | 1m | 0.17 | 0.01 | 0.51 | 0.03 | 0.23 | -0.53 | 0.53 | 0.82 | 16.5% | **REJECT** |
 | pairs_trading | GLD_SPY | 1d | 0.28 | -0.04 | 0.45 | 0.68 | 0.55 | 0.25 | 0.00 | 0.50 | 0.0% | **REJECT** |
+| noise_band | DAX40 | 1m | 0.17 | -0.10 | 0.41 | 0.26 | 0.48 | -0.29 | -0.11 | 0.43 | -4.7% | **REJECT** |
 | atr_candle_breakout | GBPUSD | 1h | 0.22 | -0.14 | 0.29 | 0.16 | 0.15 | -0.21 | -0.61 | 0.09 | -15.5% | **REJECT** |
 | atr_candle_breakout | NDX100 | 1h | -0.00 | -0.17 | 0.31 | 0.19 | 0.44 | -0.47 | -0.25 | 0.34 | -12.5% | **REJECT** |
+| opening_range_breakout | DAX40 | 1m | 0.31 | -0.17 | 0.34 | 0.22 | 0.40 | -0.47 | 0.36 | 0.72 | 4.3% | **REJECT** |
 | pairs_trading | SPY_QQQ | 1d | 0.60 | -0.24 | 0.14 | 0.55 | 0.08 | 0.57 | 0.05 | 0.55 | 0.1% | **REJECT** |
 | opening_range_breakout | SPX500 | 1m | -0.24 | -0.24 | 0.24 | 0.00 | 0.11 | -0.99 | -0.02 | 0.49 | -1.7% | **REJECT** |
 | atr_candle_breakout | XAUUSD | 1h | 0.08 | -0.41 | 0.10 | 0.05 | 0.24 | -0.24 | -0.00 | 0.50 | -0.9% | **REJECT** |
-| pairs_trading | BTC_ETH | 1d | 0.34 | -0.85 | 0.01 | 0.41 | 0.55 | 0.30 | 0.00 | 0.50 | 0.0% | **REJECT** |
+| fix_reversal | GBPUSD | 1m | -0.48 | -0.69 | 0.00 | 0.00 | 0.24 | -1.16 | -0.81 | 0.03 | -5.3% | **REJECT** |
+| fix_reversal | EURUSD | 1m | -0.47 | -0.87 | 0.00 | 0.00 | 0.52 | -1.40 | -1.10 | 0.01 | -3.5% | **REJECT** |
 | atr_candle_breakout | SPX500 | 1h | -0.18 | -0.92 | 0.00 | 0.06 | 0.57 | -0.59 | -0.30 | 0.30 | -5.6% | **REJECT** |
 | fix_reversal | XAUUSD | 1m | -0.38 | -0.99 | 0.00 | 0.00 | 0.01 | -0.99 | -0.73 | 0.08 | -1.1% | **REJECT** |
+| pairs_trading | BTC_ETH | 1d | 0.41 | -1.02 | 0.01 | 0.41 | 0.55 | 0.37 | 0.00 | 0.50 | 0.0% | **REJECT** |
 | multi_speed_momentum | XAUUSD | 15m | -1.26 | -1.04 | 0.00 | 0.00 | 0.00 | -2.63 | -1.40 | 0.01 | -37.1% | **REJECT** |
 | volatility_compression | XAUUSD | 15m | -0.71 | -1.08 | 0.00 | 0.00 | 0.06 | -1.76 | -0.89 | 0.06 | -26.9% | **REJECT** |
+| post_news_momentum | SPX500 | 1m | -0.67 | -1.49 | 0.00 | 0.00 | 0.01 | -1.61 | -1.21 | 0.01 | -27.2% | **REJECT** |
+| post_news_momentum | EURUSD | 1m | -1.90 | -2.41 | 0.00 | 0.00 | 0.00 | -3.78 | -1.82 | 0.00 | -24.8% | **REJECT** |
 | intraday_mean_reversion | XAUUSD | 5m | -7.04 | -4.34 | 0.00 | 0.00 | 0.47 | -4.46 | -34.79 | 0.00 | -100.0% | **REJECT** |
+| post_news_momentum | XAUUSD | 1m | -3.42 | -4.38 | 0.00 | 0.00 | 0.00 | -6.42 | -1.55 | 0.00 | -25.1% | **REJECT** |
 | intraday_mean_reversion | SPX500 | 5m | -8.21 | -8.48 | 0.00 | 0.00 | 0.00 | -10.92 | -7.51 | 0.00 | -76.0% | **REJECT** |
+| intraday_mean_reversion | BTCUSD | 5m | -4.82 | 0.00 | 0.50 | 0.00 | 0.63 | -3.67 | -4.84 | 0.00 | -99.8% | **REJECT** |
 | intraday_mean_reversion | EURUSD | 5m | -12.76 | -10.11 | 0.00 | 0.00 | 0.45 | -8.05 | -36.86 | 0.00 | -100.0% | **REJECT** |
 
 ## Trade-Statistik (ereignisbasierte Studien)
@@ -43,18 +52,27 @@ Anzahl Studien: **25** — ACCEPT: 0, CANDIDATE: 1, REJECT: 24
 | noise_band | BTCUSD | `k=2.0,lookback_days=14,stop_mode=band` | 12 | 2002 | 28.6% | 1.04 | 0.37 | 558 | 27.1% | 0.69 | -70.1% |
 | atr_candle_breakout | BTCUSD | `impulse=2.5,body=0.75,chandelier=4.0` | 18 | 566 | 35.7% | 1.13 | 0.65 | 175 | 31.4% | 0.58 | -55.3% |
 | atr_candle_breakout | EURUSD | `impulse=2.5,body=0.75,chandelier=3.0` | 18 | 1339 | 38.5% | 1.14 | 0.68 | 310 | 36.1% | 1.02 | -9.2% |
+| atr_candle_breakout | DAX40 | `impulse=2.0,body=0.75,chandelier=2.0` | 18 | 607 | 39.0% | 1.15 | 0.73 | 261 | 37.2% | 1.03 | -9.1% |
 | noise_band | SPX500 | `k=1.5,lookback_days=20,stop_mode=vwap,grid_min=60` | 48 | 1111 | 39.7% | 1.10 | 0.65 | 279 | 44.8% | 1.06 | -17.1% |
 | opening_range_breakout | NDX100 | `or_minutes=30,mode=first_candle,stop_atr_frac=0.25` | 18 | 2850 | 36.1% | 1.02 | 0.62 | 670 | 37.8% | 1.08 | -9.4% |
+| noise_band | DAX40 | `k=1.25,lookback_days=14,stop_mode=band,grid_min=60` | 48 | 1333 | 37.6% | 1.03 | 0.61 | 359 | 35.9% | 0.96 | -20.2% |
 | atr_candle_breakout | GBPUSD | `impulse=2.0,body=0.75,chandelier=3.0` | 18 | 2238 | 36.9% | 1.05 | 0.58 | 552 | 33.2% | 0.83 | -18.5% |
 | atr_candle_breakout | NDX100 | `impulse=1.5,body=0.75,chandelier=3.0` | 18 | 2063 | 35.5% | 0.98 | 0.56 | 511 | 32.7% | 0.94 | -21.4% |
+| opening_range_breakout | DAX40 | `or_minutes=30,mode=first_candle,stop_atr_frac=0.05` | 18 | 2167 | 10.3% | 1.07 | 0.24 | 546 | 12.3% | 1.09 | -6.6% |
 | opening_range_breakout | SPX500 | `or_minutes=5,mode=first_candle,stop_atr_frac=0.25` | 18 | 2748 | 34.6% | 0.95 | 0.56 | 662 | 34.6% | 0.99 | -13.1% |
 | atr_candle_breakout | XAUUSD | `impulse=2.5,body=0.75,chandelier=4.0` | 18 | 732 | 33.9% | 1.01 | 0.51 | 183 | 38.3% | 0.99 | -9.6% |
+| fix_reversal | GBPUSD | `pre=60,hold=60,min_move_sd=1.5` | 27 | 1381 | 48.7% | 0.84 | 0.55 | 381 | 49.3% | 0.77 | -6.9% |
+| fix_reversal | EURUSD | `pre=60,hold=15,min_move_sd=1.5` | 27 | 1321 | 49.1% | 0.83 | 0.54 | 383 | 46.0% | 0.71 | -4.2% |
 | atr_candle_breakout | SPX500 | `impulse=2.5,body=0.75,chandelier=2.0` | 18 | 862 | 37.1% | 0.93 | 0.54 | 242 | 37.6% | 0.90 | -12.1% |
 | fix_reversal | XAUUSD | `anchor=gold_am_fix,pre=30,hold=30,min_move_sd=1.5` | 36 | 198 | 46.5% | 0.73 | 0.42 | 39 | 35.9% | 0.53 | -1.2% |
 | multi_speed_momentum | XAUUSD | `speed=1.0,entry_z=1.5,trail_atr=4.0` | 27 | 5143 | 32.7% | 0.79 | 0.36 | 1251 | 31.4% | 0.81 | -40.2% |
 | volatility_compression | XAUUSD | `bbw_pct=0.2,range_n=24,rr=3.0,use_squeeze=True` | 24 | 3892 | 31.0% | 0.90 | 0.58 | 1008 | 30.0% | 0.87 | -31.0% |
+| post_news_momentum | SPX500 | `z=7.0,delay=5,hold=60,direction=follow` | 24 | 4217 | 42.6% | 0.86 | 0.46 | 1193 | 41.9% | 0.77 | -28.2% |
+| post_news_momentum | EURUSD | `z=7.0,delay=1,hold=60,direction=fade` | 24 | 12318 | 46.0% | 0.78 | 0.41 | 2988 | 40.9% | 0.78 | -26.9% |
 | intraday_mean_reversion | XAUUSD | `entry_z=2.0,z_window=12,max_hold=6` | 12 | 76902 | 5.4% | 0.16 | 0.00 | 98462 | 5.1% | 0.14 | -100.0% |
+| post_news_momentum | XAUUSD | `z=7.0,delay=5,hold=60,direction=fade` | 24 | 9824 | 41.9% | 0.66 | 0.27 | 1311 | 46.8% | 0.78 | -27.5% |
 | intraday_mean_reversion | SPX500 | `entry_z=3.0,z_window=24,max_hold=12` | 12 | 24443 | 6.8% | 0.37 | 0.00 | 5606 | 6.3% | 0.36 | -76.2% |
+| intraday_mean_reversion | BTCUSD | `entry_z=2.0,z_window=12,max_hold=6` | 12 | 26437 | 6.4% | 0.26 | 0.00 | 4950 | 5.0% | 0.07 | -99.8% |
 | intraday_mean_reversion | EURUSD | `entry_z=2.0,z_window=12,max_hold=6` | 12 | 309361 | 5.6% | 0.27 | 0.00 | 162258 | 5.1% | 0.18 | -100.0% |
 
 ## Vergleich mit den unbestätigten Quant-Möller-Referenzwerten
@@ -68,7 +86,9 @@ Die Referenzwerte sind unbestätigt, die Originalalgorithmen unbekannt. Es wurde
 | noise_band | BTCUSD | 48.0% | 1.35 | 4933 | 28.6% | 1.04 | 2002 | 0.69 |
 | atr_candle_breakout | BTCUSD | 19.0% | 1.52 | 700 | 35.7% | 1.13 | 566 | 0.58 |
 | atr_candle_breakout | EURUSD | 19.0% | 1.52 | 700 | 38.5% | 1.14 | 1339 | 1.02 |
+| atr_candle_breakout | DAX40 | 19.0% | 1.52 | 700 | 39.0% | 1.15 | 607 | 1.03 |
 | noise_band | SPX500 | 48.0% | 1.35 | 4933 | 39.7% | 1.10 | 1111 | 1.06 |
+| noise_band | DAX40 | 48.0% | 1.35 | 4933 | 37.6% | 1.03 | 1333 | 0.96 |
 | atr_candle_breakout | GBPUSD | 19.0% | 1.52 | 700 | 36.9% | 1.05 | 2238 | 0.83 |
 | atr_candle_breakout | NDX100 | 19.0% | 1.52 | 700 | 35.5% | 0.98 | 2063 | 0.94 |
 | atr_candle_breakout | XAUUSD | 19.0% | 1.52 | 700 | 33.9% | 1.01 | 732 | 0.99 |
@@ -90,22 +110,31 @@ Die Referenzwerte sind unbestätigt, die Originalalgorithmen unbekannt. Es wurde
 | overnight_drift | SPY | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ |
 | atr_candle_breakout | BTCUSD | ✓ | ✗ | ✗ | ✓ | ✓ | ✗ | ✗ |
 | atr_candle_breakout | EURUSD | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ |
+| atr_candle_breakout | DAX40 | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ |
 | noise_band | SPX500 | ✓ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ |
 | pairs_trading | EUR_GBP | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ |
 | opening_range_breakout | NDX100 | ✓ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ |
 | pairs_trading | GLD_SPY | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ |
+| noise_band | DAX40 | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ |
 | atr_candle_breakout | GBPUSD | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ |
 | atr_candle_breakout | NDX100 | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ |
+| opening_range_breakout | DAX40 | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ |
 | pairs_trading | SPY_QQQ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ |
 | opening_range_breakout | SPX500 | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ |
 | atr_candle_breakout | XAUUSD | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ |
-| pairs_trading | BTC_ETH | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ |
+| fix_reversal | GBPUSD | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ |
+| fix_reversal | EURUSD | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
 | atr_candle_breakout | SPX500 | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
 | fix_reversal | XAUUSD | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ |
+| pairs_trading | BTC_ETH | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ |
 | multi_speed_momentum | XAUUSD | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ |
 | volatility_compression | XAUUSD | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ |
+| post_news_momentum | SPX500 | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ |
+| post_news_momentum | EURUSD | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ |
 | intraday_mean_reversion | XAUUSD | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ |
+| post_news_momentum | XAUUSD | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ |
 | intraday_mean_reversion | SPX500 | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ |
+| intraday_mean_reversion | BTCUSD | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
 | intraday_mean_reversion | EURUSD | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ |
 
 ## Bedingter Wahrscheinlichkeits-Scanner
@@ -122,6 +151,36 @@ Nur Entwicklungsdaten. Entdeckung/Validierung zeitlich getrennt. BH-FDR über al
 | GBPUSD | 2020-04-29 | 2012-06-20 | 1305107 | 9762 | 1552 | 5 | 1.37 |
 | BTCUSD | 2024-10-26 | 2021-12-10 | 754816 | 11457 | 1133 | 1 | 13.00 |
 | ETHUSD | 2024-10-26 | 2021-12-10 | 754816 | 11457 | 528 | 0 | 14.50 |
+
+## Hypothesen-Engine
+
+Validierte Scanner-Bedingungen werden als Regeln realistisch gebacktestet; DSR über *alle* gescannten Tests.
+
+| Markt | Hypothese | Dev Sharpe | Dev Trades | Dev PF | Kosten×2 Sharpe | DSR | Holdout Sharpe | Holdout PSR | Urteil |
+|---|---|---|---|---|---|---|---|---|---|
+| SPX500 | keine validierte Bedingung (5243 Tests) | – | – | – | – | – | – | – | – |
+| NDX100 | keine validierte Bedingung (5238 Tests) | – | – | – | – | – | – | – | – |
+| DAX40 | `mom60&xasset_mom60=H&L -> short 60m` | 0.62 | 1434 | 1.15 | 0.04 | 0.03 | 1.86 | 1.00 | **REJECT** |
+| XAUUSD | keine validierte Bedingung (9648 Tests) | – | – | – | – | – | – | – | – |
+| EURUSD | `hour&trend_er=6&H -> short 120m` | 0.31 | 4119 | 1.07 | -0.56 | 0.01 | -1.02 | 0.01 | **REJECT** |
+| EURUSD | `hour&range_atr=12&H -> long 120m` | -0.15 | 2914 | 0.96 | -0.92 | 0.00 | -0.33 | 0.23 | **REJECT** |
+| EURUSD | `hour&mom60=6&L -> short 120m` | 0.54 | 3566 | 1.12 | -0.28 | 0.08 | -0.49 | 0.14 | **REJECT** |
+| EURUSD | `hour&mom60=17&H -> short 120m` | 0.43 | 2109 | 1.13 | -1.07 | 0.03 | -2.11 | 0.00 | **REJECT** |
+| EURUSD | `hour&mom30=6&H -> short 120m` | 0.35 | 3984 | 1.07 | -0.49 | 0.01 | -0.67 | 0.06 | **REJECT** |
+| EURUSD | `hour&xasset_mom60=6&L -> short 120m` | 0.28 | 3668 | 1.06 | -0.58 | 0.00 | -0.51 | 0.12 | **REJECT** |
+| EURUSD | `hour&mom30=1&H -> short 120m` | -0.33 | 3546 | 0.93 | -1.17 | 0.00 | -0.95 | 0.02 | **REJECT** |
+| EURUSD | `hour&range_atr=5&L -> short 120m` | 0.48 | 2997 | 1.12 | -0.35 | 0.05 | -0.42 | 0.17 | **REJECT** |
+| EURUSD | `session&mom60=off&H -> short 120m` | -0.48 | 10392 | 0.94 | -2.50 | 0.00 | -1.68 | 0.00 | **REJECT** |
+| EURUSD | `hour&mom60=2&H -> short 120m` | 0.17 | 3311 | 1.03 | -0.51 | 0.00 | -0.84 | 0.03 | **REJECT** |
+| EURUSD | `hour&rvol_pct=5&M -> short 120m` | 0.37 | 3542 | 1.07 | -0.52 | 0.01 | -0.42 | 0.17 | **REJECT** |
+| EURUSD | `hour&range_atr=6&H -> short 120m` | 0.38 | 4579 | 1.07 | -0.57 | 0.02 | -0.43 | 0.16 | **REJECT** |
+| GBPUSD | `hour&mom60=17&H -> short 120m` | 0.58 | 2127 | 1.19 | -1.19 | 0.09 | -1.83 | 0.00 | **REJECT** |
+| GBPUSD | `hour&gap=1&L -> short 120m` | 0.26 | 1593 | 1.08 | -0.48 | 0.00 | -0.23 | 0.30 | **REJECT** |
+| GBPUSD | `hour&range_atr=12&H -> long 120m` | -0.20 | 2803 | 0.95 | -1.16 | 0.00 | -0.68 | 0.06 | **REJECT** |
+| GBPUSD | `session&shock15=newyork&1 -> long 120m` | -0.36 | 3480 | 0.92 | -1.40 | 0.00 | -0.67 | 0.07 | **REJECT** |
+| GBPUSD | `session&mom60=off&H -> short 120m` | -0.57 | 10483 | 0.92 | -2.98 | 0.00 | -2.36 | 0.00 | **REJECT** |
+| BTCUSD | `hour&shock15=20&1 -> long 120m` | 0.41 | 829 | 1.10 | -0.41 | 0.00 | -0.70 | 0.17 | **REJECT** |
+| ETHUSD | keine validierte Bedingung (11457 Tests) | – | – | – | – | – | – | – | – |
 
 ## Intraday-Ereignisfenster
 
@@ -174,3 +233,36 @@ Entwicklungsdaten. Fenster an jedem Handelstag zur angegebenen Uhrzeit (kein Wir
 | GBPUSD | 5095 | 9.3% | -0.78 | 10.4 | 0.28 | 0.49 | 0.016 | 0.000 | GJR | 0.26 | 1.5% | 2.2% | 0.20 | 0.02 | 0.30 | 0.34 |
 | BTCUSD | 2626 | 72.4% | -0.99 | 14.8 | 0.84 | 0.55 | 0.010 | 0.000 | GARCH | 0.24 | 10.7% | 15.3% | 0.98 | 0.00 | 0.01 | 0.92 |
 | ETHUSD | 2626 | 91.5% | -1.00 | 12.3 | 0.73 | 0.53 | 0.000 | 0.000 | GARCH | 0.24 | 13.8% | 20.2% | 0.09 | 0.00 | 0.01 | 0.80 |
+
+## Machine Learning (Walk-Forward, 60-Minuten-Horizont, Entwicklungsdaten)
+
+Log-Loss gegen die Basisrate (Diebold-Mariano). *Mehrwert* verlangt DM-p < 0,05, niedrigeren Log-Loss **und** positive kostenbereinigte Sharpe der Handelsregel (|p − 0,5| > 0,02).
+
+| Markt | Modell | Log-Loss | AUC | Trefferquote | DM p | Trades | Ø netto (bp) | Sharpe netto | Mehrwert |
+|---|---|---|---|---|---|---|---|---|---|
+| SPX500 | base_rate | 0.6907 | 0.491 | 53.5% | – | 47621 | -2.36 | -3.07 | – |
+| SPX500 | momentum_logit | 0.6907 | 0.491 | 53.5% | 0.998 | 47621 | -2.36 | -3.07 | nein |
+| SPX500 | logistic | 0.6907 | 0.506 | 53.7% | 0.967 | 39251 | -2.10 | -2.81 | nein |
+| SPX500 | random_forest | 0.6904 | 0.514 | 53.5% | 0.266 | 40136 | -2.17 | -3.00 | nein |
+| SPX500 | xgboost | 0.6919 | 0.511 | 53.1% | 0.015 | 36500 | -2.13 | -2.99 | nein |
+| SPX500 | lightgbm | 0.6939 | 0.512 | 52.7% | 0.000 | 36308 | -2.04 | -2.88 | nein |
+| SPX500 | lstm | 0.6907 | 0.510 | 53.7% | 0.867 | 39033 | -2.09 | -2.80 | nein |
+| SPX500 | Quantil-LightGBM | Abdeckung 10–90 %: 81.0% | IC(q50): 0.021 | Ø Intervall: 57.33 bp | | | | | |
+
+## Regime-Analyse (Entwicklungsdaten, Regime um einen Tag verzögert)
+
+311 Zellen (Studie × Regime). Signifikant positive Zellen nach BH-Korrektur (Mittelwert ≠ 0): **11**.
+
+| Studie | Markt | Dimension | Regime | Tage | Ø Tagesrendite (bp) | Sharpe | p (BH) |
+|---|---|---|---|---|---|---|---|
+| atr_candle_breakout | BTCUSD | vol | low | 957 | 18.36 | 1.76 | 0.004 |
+| atr_candle_breakout | DAX40 | vol | normal | 634 | 5.64 | 1.73 | 0.027 |
+| atr_candle_breakout | BTCUSD | hmm | 0.0 | 1229 | 15.16 | 1.58 | 0.003 |
+| atr_candle_breakout | ETHUSD | vol | low | 941 | 17.38 | 1.41 | 0.028 |
+| noise_band | BTCUSD | vol | low | 957 | 20.02 | 1.41 | 0.027 |
+| tsmom | MULTI_ASSET | hmm | 1.0 | 2272 | 1.95 | 1.26 | 0.001 |
+| tsmom | MULTI_ASSET | vol | normal | 1872 | 1.61 | 1.08 | 0.016 |
+| tsmom | MULTI_ASSET | trend | sideways | 4729 | 1.60 | 1.01 | 0.000 |
+| tsmom | MULTI_ASSET | vol | low | 2043 | 1.32 | 0.97 | 0.025 |
+| tsmom | MULTI_ASSET | shock | False | 5558 | 1.26 | 0.79 | 0.001 |
+| pairs_trading | SPY_QQQ | shock | False | 5293 | 0.21 | 0.57 | 0.037 |

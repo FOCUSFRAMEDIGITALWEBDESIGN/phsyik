@@ -110,8 +110,25 @@ function Hypotheses({ sym }: { sym: Sym }) {
         <Stat label="gescannte Tests" value={int(data.n_tests_scanned)} />
         <Stat label="validierte Bedingungen" value={int(data.n_validated)} />
         <Stat label="als Strategie getestet" value={int(data.n_tested_as_strategy)} />
-        <Stat label="Holdout" value={data.holdout?.evaluated ? `ausgewertet (ab ${data.holdout.boundary})` : data.holdout?.refused ? "verweigert (Register)" : "nicht ausgewertet"} />
+        <Stat label="Holdout" value={data.holdout?.evaluated ? `ausgewertet (ab ${data.holdout.boundary})` : data.holdout?.refused ? "verweigert (Register)" : "nicht ausgewertet"}
+          tone={data.holdout?.contaminated ? "bad" : undefined} hint={data.holdout?.contaminated ? "⚠ kontaminiert" : undefined} />
       </div>
+      {data.holdout?.contaminated && (
+        <div className="rounded-md border border-warn/50 bg-warn/10 p-3 text-xs"><b className="text-warn">⚠ Holdout nicht sauber:</b> {data.holdout.note}</div>
+      )}
+      {data.contamination_diagnostic && (
+        <Card title="Kontaminations-Diagnose des Holdouts" subtitle="Dieselbe eingefrorene Regel, Holdout getrennt nach bereits gesehenem und nie verwendetem Zeitraum.">
+          <DataTable rows={Object.entries(data.contamination_diagnostic.segments as Record<string, J>).flatMap(([seg, v]) =>
+            Object.entries(v as Record<string, J>).map(([c, m]) => ({ seg, c, ...m })))} cols={[
+            { key: "seg", label: "Abschnitt" }, { key: "c", label: "Kosten" },
+            { key: "start", label: "von" }, { key: "end", label: "bis" },
+            { key: "sharpe", label: "Sharpe", align: "right", render: (r) => num(r.sharpe) },
+            { key: "total_return", label: "Rendite", align: "right", render: (r) => pct(r.total_return) },
+            { key: "profit_factor", label: "PF", align: "right", render: (r) => num(r.profit_factor) },
+            { key: "n_trades", label: "Trades", align: "right", render: (r) => int(r.n_trades) },
+          ]} />
+        </Card>
+      )}
       <Note>
         Die Engine formuliert aus den stärksten Scanner-Bedingungen automatisch Handelsregeln (Einstieg bei erfüllter Bedingung,
         Zeitausstieg nach h Minuten) und testet sie mit dem ereignisbasierten Backtester inkl. Kosten. Die Deflated Sharpe Ratio

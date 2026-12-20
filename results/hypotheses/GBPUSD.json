@@ -1,0 +1,257 @@
+{
+ "symbol": "GBPUSD",
+ "n_tests_scanned": 9762,
+ "n_validated": 5,
+ "n_tested_as_strategy": 5,
+ "holdout": {
+  "evaluated": true,
+  "boundary": "2020-04-29"
+ },
+ "hypotheses": [
+  {
+   "hypothesis": "hour&mom60=17&H -> short 120m",
+   "params": {
+    "symbol": "GBPUSD",
+    "features": [
+     "hour",
+     "mom60"
+    ],
+    "levels": [
+     "17",
+     "H"
+    ],
+    "direction": -1,
+    "horizon": 120,
+    "sample_every": 5
+   },
+   "scanner": {
+    "mean_disc": -0.00046374880362368175,
+    "p_up_disc": 0.36128133704735377,
+    "p_adj_bh": 5.4930853848125254e-09,
+    "ev_disc": 0.0003271722845369844,
+    "mean_val": -0.0002271731939205773,
+    "p_val": 0.0463336951670809,
+    "ev_val": 9.059667483387991e-05
+   },
+   "dev_backtest": {
+    "sharpe": 0.5780112551689163,
+    "cagr": 0.0067948397858133,
+    "max_drawdown": -0.05945242349998181,
+    "n_trades": 2127,
+    "win_rate": 0.5162200282087447,
+    "profit_factor": 1.1896709021968837,
+    "expected_value": 6.505326968434178e-05,
+    "psr_0": 0.9970380511121052
+   },
+   "dev_costs_x2_sharpe": -1.188157030127026,
+   "dsr_all_tests": 0.09188080226870898,
+   "n_trials_for_dsr": 9762,
+   "holdout": {
+    "sharpe": -1.8344208379593712,
+    "total_return": -0.07324044003563734,
+    "n_trades": 338,
+    "win_rate": 0.363905325443787,
+    "profit_factor": 0.5097608643538296,
+    "psr_0": 3.192385583006773e-05,
+    "max_drawdown": -0.07557641523139402
+   },
+   "verdict": "REJECT"
+  },
+  {
+   "hypothesis": "hour&gap=1&L -> short 120m",
+   "params": {
+    "symbol": "GBPUSD",
+    "features": [
+     "hour",
+     "gap"
+    ],
+    "levels": [
+     "1",
+     "L"
+    ],
+    "direction": -1,
+    "horizon": 120,
+    "sample_every": 5
+   },
+   "scanner": {
+    "mean_disc": -0.0002714287040194263,
+    "p_up_disc": 0.4420884389984017,
+    "p_adj_bh": 0.0036178828798249883,
+    "ev_disc": 0.0001348521849327289,
+    "mean_val": -0.00022019737504207156,
+    "p_val": 0.0005778569815252975,
+    "ev_val": 8.362085595537417e-05
+   },
+   "dev_backtest": {
+    "sharpe": 0.25564110644863675,
+    "cagr": 0.003698788926792318,
+    "max_drawdown": -0.047753753671348265,
+    "n_trades": 1593,
+    "win_rate": 0.4921531701192718,
+    "profit_factor": 1.0791270774043467,
+    "expected_value": 4.827280413692472e-05,
+    "psr_0": 0.876256805169392
+   },
+   "dev_costs_x2_sharpe": -0.4793212703975948,
+   "dsr_all_tests": 0.003250631476961939,
+   "n_trials_for_dsr": 9762,
+   "holdout": {
+    "sharpe": -0.231229591412023,
+    "total_return": -0.01876316202449313,
+    "n_trades": 417,
+    "win_rate": 0.46522781774580335,
+    "profit_factor": 0.9257127944030406,
+    "psr_0": 0.29983859782313393,
+    "max_drawdown": -0.03417457717913153
+   },
+   "verdict": "REJECT"
+  },
+  {
+   "hypothesis": "hour&range_atr=12&H -> long 120m",
+   "params": {
+    "symbol": "GBPUSD",
+    "features": [
+     "hour",
+     "range_atr"
+    ],
+    "levels": [
+     "12",
+     "H"
+    ],
+    "direction": 1,
+    "horizon": 120,
+    "sample_every": 5
+   },
+   "scanner": {
+    "mean_disc": 0.00015066741009325387,
+    "p_up_disc": 0.5384799808199473,
+    "p_adj_bh": 0.029781066991293743,
+    "ev_disc": 1.4090891006556482e-05,
+    "mean_val": 0.00021578718236720998,
+    "p_val": 0.006009281402718281,
+    "ev_val": 7.92106632805126e-05
+   },
+   "dev_backtest": {
+    "sharpe": -0.19798526745797548,
+    "cagr": -0.0040865511763052975,
+    "max_drawdown": -0.1449511763236604,
+    "n_trades": 2803,
+    "win_rate": 0.48555119514805567,
+    "profit_factor": 0.9503198438932519,
+    "expected_value": -2.8141895340977113e-05,
+    "psr_0": 0.1872227622287691
+   },
+   "dev_costs_x2_sharpe": -1.159583955632435,
+   "dsr_all_tests": 1.1025379915525114e-06,
+   "n_trials_for_dsr": 9762,
+   "holdout": {
+    "sharpe": -0.6833572490284578,
+    "total_return": -0.047233235972123255,
+    "n_trades": 307,
+    "win_rate": 0.42671009771986973,
+    "profit_factor": 0.7663277577715337,
+    "psr_0": 0.06481888952519027,
+    "max_drawdown": -0.06435283209669018
+   },
+   "verdict": "REJECT"
+  },
+  {
+   "hypothesis": "session&shock15=newyork&1 -> long 120m",
+   "params": {
+    "symbol": "GBPUSD",
+    "features": [
+     "session",
+     "shock15"
+    ],
+    "levels": [
+     "newyork",
+     "1"
+    ],
+    "direction": 1,
+    "horizon": 120,
+    "sample_every": 5
+   },
+   "scanner": {
+    "mean_disc": 0.0002369893573589036,
+    "p_up_disc": 0.5309293044469784,
+    "p_adj_bh": 0.04375102140576912,
+    "ev_disc": 0.00010041283827220621,
+    "mean_val": 0.00015501117597308762,
+    "p_val": 0.0368099700039912,
+    "ev_val": 1.8434656886390233e-05
+   },
+   "dev_backtest": {
+    "sharpe": -0.35700019109783027,
+    "cagr": -0.008638710757168044,
+    "max_drawdown": -0.22607565327496315,
+    "n_trades": 3480,
+    "win_rate": 0.45488505747126434,
+    "profit_factor": 0.9230056836589656,
+    "expected_value": -4.861600138305277e-05,
+    "psr_0": 0.05801513109645971
+   },
+   "dev_costs_x2_sharpe": -1.3997516093659592,
+   "dsr_all_tests": 4.5106809523472996e-08,
+   "n_trials_for_dsr": 9762,
+   "holdout": {
+    "sharpe": -0.6695936152405627,
+    "total_return": -0.06578686998751615,
+    "n_trades": 525,
+    "win_rate": 0.3961904761904762,
+    "profit_factor": 0.808220547848727,
+    "psr_0": 0.06898554296641383,
+    "max_drawdown": -0.07269714932468496
+   },
+   "verdict": "REJECT"
+  },
+  {
+   "hypothesis": "session&mom60=off&H -> short 120m",
+   "params": {
+    "symbol": "GBPUSD",
+    "features": [
+     "session",
+     "mom60"
+    ],
+    "levels": [
+     "off",
+     "H"
+    ],
+    "direction": -1,
+    "horizon": 120,
+    "sample_every": 5
+   },
+   "scanner": {
+    "mean_disc": -0.00026615666600037565,
+    "p_up_disc": 0.43407494145199066,
+    "p_adj_bh": 5.522141215811679e-08,
+    "ev_disc": 0.00012958014691367826,
+    "mean_val": -0.00013957942876539797,
+    "p_val": 0.00033211112933645193,
+    "ev_val": 3.002909678700581e-06
+   },
+   "dev_backtest": {
+    "sharpe": -0.5726984644762354,
+    "cagr": -0.020106490242006725,
+    "max_drawdown": -0.364557317851366,
+    "n_trades": 10483,
+    "win_rate": 0.46456167127730613,
+    "profit_factor": 0.9249011040439933,
+    "expected_value": -3.806989766345659e-05,
+    "psr_0": 0.005462398317998214
+   },
+   "dev_costs_x2_sharpe": -2.977535723844679,
+   "dsr_all_tests": 1.0452282009398078e-10,
+   "n_trials_for_dsr": 9762,
+   "holdout": {
+    "sharpe": -2.3591218670778353,
+    "total_return": -0.2935977006217604,
+    "n_trades": 2460,
+    "win_rate": 0.43089430894308944,
+    "profit_factor": 0.7190493315497956,
+    "psr_0": 1.3021843662837206e-07,
+    "max_drawdown": -0.2952385568784409
+   },
+   "verdict": "REJECT"
+  }
+ ]
+}

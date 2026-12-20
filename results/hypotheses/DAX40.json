@@ -1,0 +1,160 @@
+{
+ "symbol": "DAX40",
+ "n_tests_scanned": 5635,
+ "n_validated": 1,
+ "n_tested_as_strategy": 1,
+ "holdout": {
+  "evaluated": true,
+  "boundary": "2019-07-29",
+  "contaminated": true,
+  "note": "Holdout overlaps data used in the void v1 DAX run (RESEARCH_LOG 009/013). Only 2023-12-04..2025-03-21 was never used by any scanner; there the rule has Sharpe -0.19 (costs x2: -1.34)."
+ },
+ "hypotheses": [
+  {
+   "hypothesis": "mom60&xasset_mom60=H&L -> short 60m",
+   "params": {
+    "symbol": "DAX40",
+    "features": [
+     "mom60",
+     "xasset_mom60"
+    ],
+    "levels": [
+     "H",
+     "L"
+    ],
+    "direction": -1,
+    "horizon": 60,
+    "sample_every": 5
+   },
+   "scanner": {
+    "mean_disc": -0.0009755862294830031,
+    "p_up_disc": 0.373640713353632,
+    "p_adj_bh": 0.027114422415909115,
+    "ev_disc": 0.0007755862294830031,
+    "mean_val": -0.0006778539701662347,
+    "p_val": 0.0010423511863249433,
+    "ev_val": 0.00047785397016623476
+   },
+   "dev_backtest": {
+    "sharpe": 0.6246043326694678,
+    "cagr": 0.03433763475625451,
+    "max_drawdown": -0.11355599370806146,
+    "n_trades": 1434,
+    "win_rate": 0.5278940027894002,
+    "profit_factor": 1.1543407009239024,
+    "expected_value": 0.00021399268863333426,
+    "psr_0": 0.9695635463671155
+   },
+   "dev_costs_x2_sharpe": 0.04309474052495639,
+   "dsr_all_tests": 0.028313903083801786,
+   "n_trials_for_dsr": 5635,
+   "holdout": {
+    "sharpe": 1.8596078532889468,
+    "total_return": 0.3064089493896329,
+    "n_trades": 483,
+    "win_rate": 0.525879917184265,
+    "profit_factor": 1.526894833460799,
+    "psr_0": 0.9998370266350526,
+    "max_drawdown": -0.08591960541103694
+   },
+   "verdict": "REJECT",
+   "verdict_history": [
+    {
+     "old": "CANDIDATE",
+     "new": "REJECT",
+     "reason": "harmonised verdict rule (RESEARCH_LOG 013)"
+    }
+   ]
+  }
+ ],
+ "contamination_diagnostic": {
+  "hypothesis": "mom60&xasset_mom60=H&L -> short 60m",
+  "boundary": "2019-07-29",
+  "segments": {
+   "seen_in_v1_validation": {
+    "costs_x1": {
+     "start": "2019-07-29",
+     "end": "2020-06-12",
+     "n_days": 220,
+     "sharpe": 3.500737003993816,
+     "psr_0": 0.9999992185907929,
+     "total_return": 0.32094195757977895,
+     "max_drawdown": -0.022740963018912264,
+     "n_trades": 177,
+     "win_rate": 0.6101694915254238,
+     "profit_factor": 2.354567393059386,
+     "expected_value": 0.0015930975243686112
+    },
+    "costs_x2": {
+     "start": "2019-07-29",
+     "end": "2020-06-12",
+     "n_days": 220,
+     "sharpe": 3.114517082570784,
+     "psr_0": 0.999978889908257,
+     "total_return": 0.27510372685038686,
+     "max_drawdown": -0.03186567986181155,
+     "n_trades": 177,
+     "win_rate": 0.5706214689265536,
+     "profit_factor": 2.105246083871827,
+     "expected_value": 0.0013933603699606866
+    }
+   },
+   "never_used_by_any_scanner": {
+    "costs_x1": {
+     "start": "2023-12-04",
+     "end": "2025-03-21",
+     "n_days": 329,
+     "sharpe": -0.1867388916452782,
+     "psr_0": 0.4175043199933175,
+     "total_return": -0.011002003613219458,
+     "max_drawdown": -0.08591960541103671,
+     "n_trades": 306,
+     "win_rate": 0.477124183006536,
+     "profit_factor": 0.9578269346471974,
+     "expected_value": -3.3173808899315533e-05
+    },
+    "costs_x2": {
+     "start": "2023-12-04",
+     "end": "2025-03-21",
+     "n_days": 329,
+     "sharpe": -1.3439893583449043,
+     "psr_0": 0.09406823333987507,
+     "total_return": -0.06971711880768205,
+     "max_drawdown": -0.1286084536974842,
+     "n_trades": 306,
+     "win_rate": 0.434640522875817,
+     "profit_factor": 0.7554216107687759,
+     "expected_value": -0.00023318745074169976
+    }
+   },
+   "full_holdout": {
+    "costs_x1": {
+     "start": "2019-07-29",
+     "end": "2025-03-21",
+     "n_days": 549,
+     "sharpe": 1.8596078532889468,
+     "psr_0": 0.9998370266350526,
+     "total_return": 0.3064089493896329,
+     "max_drawdown": -0.08591960541103694,
+     "n_trades": 483,
+     "win_rate": 0.525879917184265,
+     "profit_factor": 1.526894833460799,
+     "expected_value": 0.0005627889778261979
+    },
+    "costs_x2": {
+     "start": "2019-07-29",
+     "end": "2025-03-21",
+     "n_days": 549,
+     "sharpe": 1.2167068969313473,
+     "psr_0": 0.9837635513026657,
+     "total_return": 0.18620716883343946,
+     "max_drawdown": -0.12860845369748442,
+     "n_trades": 483,
+     "win_rate": 0.484472049689441,
+     "profit_factor": 1.3040733680187397,
+     "expected_value": 0.00036287665746600746
+    }
+   }
+  }
+ }
+}

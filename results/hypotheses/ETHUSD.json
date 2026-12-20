@@ -1,0 +1,8 @@
+{
+ "symbol": "ETHUSD",
+ "n_tests_scanned": 11457,
+ "n_validated": 0,
+ "n_tested_as_strategy": 0,
+ "holdout": {},
+ "hypotheses": []
+}

@@ -56,6 +56,16 @@ def max_drawdown_duration(r) -> int:
     return int(longest)
 
 
+def rows_per_year(index, default: int = 252) -> int:
+    """Observed number of return rows per calendar year (e.g. ~365 when weekends are included).
+    Used to annualise series whose calendar mixes markets (crypto trades on weekends)."""
+    idx = pd.DatetimeIndex(index)
+    if len(idx) < 30:
+        return default
+    years = (idx.max() - idx.min()).days / 365.25
+    return int(round(len(idx) / years)) if years >= 0.5 else default
+
+
 def cagr(r, periods: int = 252) -> float:
     x = _clean(r)
     if len(x) == 0:
@@ -231,12 +241,12 @@ def summarize(daily_ret: pd.Series, trades: pd.DataFrame | None = None, periods:
     return out
 
 
-def yearly_table(daily_ret: pd.Series) -> pd.DataFrame:
+def yearly_table(daily_ret: pd.Series, periods: int = 252) -> pd.DataFrame:
     r = pd.Series(daily_ret).dropna()
     g = r.groupby(r.index.year)
     return pd.DataFrame({
         "return": g.apply(lambda x: float(np.prod(1 + x) - 1)),
-        "sharpe": g.apply(lambda x: sharpe(x)),
+        "sharpe": g.apply(lambda x: sharpe(x, periods)),
         "max_dd": g.apply(lambda x: max_drawdown(x)),
         "days": g.size(),
     })

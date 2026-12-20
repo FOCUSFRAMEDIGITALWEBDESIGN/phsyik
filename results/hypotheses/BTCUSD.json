@@ -1,0 +1,61 @@
+{
+ "symbol": "BTCUSD",
+ "n_tests_scanned": 11457,
+ "n_validated": 1,
+ "n_tested_as_strategy": 1,
+ "holdout": {
+  "evaluated": true,
+  "boundary": "2024-10-26"
+ },
+ "hypotheses": [
+  {
+   "hypothesis": "hour&shock15=20&1 -> long 120m",
+   "params": {
+    "symbol": "BTCUSD",
+    "features": [
+     "hour",
+     "shock15"
+    ],
+    "levels": [
+     "20",
+     "1"
+    ],
+    "direction": 1,
+    "horizon": 120,
+    "sample_every": 5
+   },
+   "scanner": {
+    "mean_disc": 0.0026918328050570205,
+    "p_up_disc": 0.5810505961972285,
+    "p_adj_bh": 0.046792207790142266,
+    "ev_disc": 0.0013918328050570206,
+    "mean_val": 0.0019464226815036124,
+    "p_val": 0.04402166131217382,
+    "ev_val": 0.0006464226815036125
+   },
+   "dev_backtest": {
+    "sharpe": 0.40565610690505977,
+    "cagr": 0.051058273351810346,
+    "max_drawdown": -0.3304113067354315,
+    "n_trades": 829,
+    "win_rate": 0.48492159227985526,
+    "profit_factor": 1.102502114639927,
+    "expected_value": 0.04435186825616878,
+    "psr_0": 0.8642550251561907
+   },
+   "dev_costs_x2_sharpe": -0.4141529010999298,
+   "dsr_all_tests": 0.002292826468699684,
+   "n_trials_for_dsr": 11457,
+   "holdout": {
+    "sharpe": -0.7038120323637235,
+    "total_return": -0.10346950148890721,
+    "n_trades": 167,
+    "win_rate": 0.49101796407185627,
+    "profit_factor": 0.8006544302246503,
+    "psr_0": 0.1678259233503267,
+    "max_drawdown": -0.1539842902017895
+   },
+   "verdict": "REJECT"
+  }
+ ]
+}

@@ -10,6 +10,7 @@
     python -m quant_engine ml SYMBOL [...]
     python -m quant_engine regimes               # strategy performance by market regime
     python -m quant_engine paper [--days N]       # local paper-trading replay
+    python -m quant_engine forward [--refresh]    # pre-registered TSMOM forward test (paper)
     python -m quant_engine quality [SYMBOL ...]   # 1m data vs. Yahoo reference (writes results/data_quality.json)
     python -m quant_engine index                 # rebuild results/index.json
     python -m quant_engine serve [--port 8000]    # FastAPI + dashboard
@@ -34,6 +35,7 @@ def main(argv=None):
     ap.add_argument("--days", type=int, default=60)
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--skip-existing", action="store_true")
+    ap.add_argument("--refresh", action="store_true")
     a = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     syms = a.symbols or list(INSTRUMENTS)
@@ -77,6 +79,10 @@ def main(argv=None):
     elif a.cmd == "paper":
         from .paper.engine import run_paper_replay
         print(run_paper_replay(days=a.days))
+    elif a.cmd == "forward":
+        from .paper.forward import update
+        r = update(refresh_data=a.refresh)
+        print(r["status"], r["registration"]["start_date"], r["performance"], f"gross {r['gross_leverage']:.2f}")
     elif a.cmd == "quality":
         from .data.quality import run_quality_report
         for s, r in run_quality_report(a.symbols or None).items():

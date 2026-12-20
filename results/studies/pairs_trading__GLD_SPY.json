@@ -5,8 +5,8 @@
  "timeframe": "1d",
  "description": "Cointegration pairs trading GLD_SPY with OLS or Kalman hedge ratio.",
  "strategy": "pairs_trading",
- "generated": "2026-12-20T12:58:01.020351+00:00",
- "runtime_s": 43.0,
+ "generated": "2026-12-20T13:25:31.290645+00:00",
+ "runtime_s": 42.9,
  "data": {
   "start": "2005-05-20",
   "end": "2026-12-18",
@@ -148,6 +148,10 @@
   "hedge": "kalman"
  },
  "selected_label": "entry_z=2.0,formation=252,hedge=kalman",
+ "periods_per_year": {
+  "dev": 252,
+  "walk_forward": 252
+ },
  "dev": {
   "summary": {
    "start": "2005-05-20",
@@ -12354,7 +12358,7 @@
  "pbo": {
   "pbo": 0.5529137529137529,
   "n_combinations": 12870,
-  "perf_degradation_slope": null,
+  "perf_degradation_slope": -0.5867290133859152,
   "prob_oos_loss": 0.5282828282828282
  },
  "pbo_logits": [
@@ -28776,7 +28780,8 @@
     "max_dd": 0.0,
     "days": 13
    }
-  }
+  },
+  "periods_per_year": 251
  },
  "checks": {
   "wf_oos_sharpe_positive": false,

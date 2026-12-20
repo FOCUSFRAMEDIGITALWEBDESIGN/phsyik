@@ -1,0 +1,42 @@
+{
+ "study": "tsmom",
+ "label": "MULTI_ASSET",
+ "strategy": "tsmom",
+ "params": {
+  "lookback": 126,
+  "rebalance": 5,
+  "target_vol": 0.1
+ },
+ "source_verdict": "CANDIDATE (development evidence only; holdout not confirming)",
+ "source_generated": "2026-12-20T13:22:18.498382+00:00",
+ "universe": {
+  "SPX500": "SPY",
+  "NDX100": "QQQ",
+  "DAX40": "^GDAXI",
+  "XAUUSD": "GLD",
+  "EURUSD": "EURUSD=X",
+  "GBPUSD": "GBPUSD=X",
+  "BTCUSD": "BTC-USD",
+  "ETHUSD": "ETH-USD"
+ },
+ "cost_bps_per_turnover": {
+  "SPY": 1.3,
+  "QQQ": 1.5,
+  "^GDAXI": 1.5,
+  "GLD": 2.0,
+  "EURUSD=X": 0.8,
+  "GBPUSD=X": 1.0,
+  "BTC-USD": 6.5,
+  "ETH-USD": 7.0
+ },
+ "registered_at": "2026-12-20T13:25:35.318155+00:00",
+ "data_last_date_at_registration": "2026-12-20",
+ "start_date": "2026-12-21",
+ "capital_eur": 10000.0,
+ "rules": {
+  "min_days": 365,
+  "accept": "after at least 365 calendar days: total return > 0 after costs and PSR(SR > 0) >= 0.90",
+  "abort": "drawdown from peak <= -20 % at any time (dev max drawdown was about -13.5 %)",
+  "changes": "no parameter, universe or cost change during the test; any change starts a new registration"
+ }
+}

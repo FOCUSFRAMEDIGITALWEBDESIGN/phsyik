@@ -11,3 +11,21 @@
 13:08:29 END seasonality_dax rc=0
 13:08:29 START analytics_rest
 13:10:50 END analytics_rest rc=0
+13:21:45 START daily_rerun (annualisation fix)
+13:23:49 START studies_retry
+13:23:50 START studies_dax
+13:24:54 END studies_retry rc=0
+13:25:14 END studies_dax rc=0
+13:25:14 START hypotheses
+13:25:31 END daily_rerun rc=0
+13:31:40 END hypotheses rc=0
+13:31:40 START ml
+13:33:38 END ml rc=143
+13:33:38 START regimes
+13:33:50 ml killed (benchmark scaling bug), restarted separately
+13:37:49 END regimes rc=0
+13:37:49 START quality
+13:38:10 END quality rc=0
+13:38:10 START index
+13:38:11 END index rc=0
+13:38:11 ALLDONE

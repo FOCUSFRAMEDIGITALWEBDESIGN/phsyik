@@ -68,3 +68,19 @@ def test_alpaca_adapter_rejects_non_paper_endpoints():
     assert "paper" in PAPER_URL
     with pytest.raises(PermissionError):
         AlpacaPaperBroker(base_url="https://api.alpaca.markets")
+
+
+def test_forward_registration_is_frozen(tmp_path, monkeypatch):
+    from quant_engine.paper import forward as fw
+
+    monkeypatch.setattr(fw, "PAPER_DIR", tmp_path)
+    if not (fw.STUDY_DIR / "tsmom__MULTI_ASSET.json").exists():
+        pytest.skip("TSMOM study not run")
+    a = fw.register()
+    b = fw.register(capital_eur=1.0)  # second call must not overwrite the registration
+    assert a == b and a["capital_eur"] == 10_000.0
+    st = fw.update()
+    assert st["registration"]["start_date"] == a["start_date"]
+    assert {p["asset"] for p in st["target_positions"]} == set(a["universe"].values())
+    # only returns strictly after the registration date may count
+    assert all(t >= a["start_date"] for t in st["equity"]["t"])
