@@ -1,0 +1,14 @@
+# data (large, reproducible via `python -m quant_engine download`)
+data/
+results/cache/
+results/paper/
+*.duckdb
+*.duckdb.wal
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+dashboard/node_modules/
+dashboard/dist/
+*.egg-info/
+.env

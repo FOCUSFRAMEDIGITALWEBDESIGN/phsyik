@@ -1,0 +1,25 @@
+{
+  "noise_band|SPX500": {
+    "config_hash": "ac64d004416dc508",
+    "accesses": [
+      "2026-12-20T08:45:26.880162+00:00"
+    ],
+    "contaminated": true,
+    "preguard_notes": [
+      "Smoke test on 2026-12-20 ran paper-default NoiseBand (k=1, L=14, vwap stop, vol-target 2%/4x) on the FULL sample incl. holdout before the guard existed. Result seen: full-sample Sharpe -0.11; yearly returns 2022-2025 seen. No parameter selection was based on it."
+    ],
+    "config": {
+      "strategy": "NoiseBand",
+      "params": {
+        "k": 1.5,
+        "lookback_days": 20,
+        "stop_mode": "vwap",
+        "grid_min": 60
+      },
+      "tf": "1m",
+      "rth_only": true
+    },
+    "first_access": "2026-12-20T08:45:26.880162+00:00",
+    "note": ""
+  }
+}
