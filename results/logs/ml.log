@@ -1,0 +1,5 @@
+SPX500 random_forest False
+NDX100 lstm False
+DAX40 random_forest False
+XAUUSD random_forest False
+EURUSD random_forest False

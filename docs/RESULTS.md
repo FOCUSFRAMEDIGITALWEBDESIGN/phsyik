@@ -240,14 +240,46 @@ Log-Loss gegen die Basisrate (Diebold-Mariano). *Mehrwert* verlangt DM-p < 0,05,
 
 | Markt | Modell | Log-Loss | AUC | Trefferquote | DM p | Trades | Ø netto (bp) | Sharpe netto | Mehrwert |
 |---|---|---|---|---|---|---|---|---|---|
-| SPX500 | base_rate | 0.6907 | 0.491 | 53.5% | – | 47621 | -2.36 | -3.07 | – |
-| SPX500 | momentum_logit | 0.6907 | 0.491 | 53.5% | 0.998 | 47621 | -2.36 | -3.07 | nein |
+| SPX500 | base_rate | 0.6907 | 0.491 | 53.5% | – | 47621 | -2.36 | -3.06 | – |
+| SPX500 | momentum_logit | 0.6907 | 0.491 | 53.5% | 0.653 | 47601 | -2.36 | -3.05 | nein |
 | SPX500 | logistic | 0.6907 | 0.506 | 53.7% | 0.967 | 39251 | -2.10 | -2.81 | nein |
-| SPX500 | random_forest | 0.6904 | 0.514 | 53.5% | 0.266 | 40136 | -2.17 | -3.00 | nein |
-| SPX500 | xgboost | 0.6919 | 0.511 | 53.1% | 0.015 | 36500 | -2.13 | -2.99 | nein |
-| SPX500 | lightgbm | 0.6939 | 0.512 | 52.7% | 0.000 | 36308 | -2.04 | -2.88 | nein |
-| SPX500 | lstm | 0.6907 | 0.510 | 53.7% | 0.867 | 39033 | -2.09 | -2.80 | nein |
+| SPX500 | random_forest | 0.6904 | 0.514 | 53.5% | 0.266 | 40136 | -2.17 | -2.99 | nein |
+| SPX500 | xgboost | 0.6919 | 0.511 | 53.1% | 0.015 | 36500 | -2.13 | -2.98 | nein |
+| SPX500 | lightgbm | 0.6939 | 0.512 | 52.7% | 0.000 | 36308 | -2.04 | -2.87 | nein |
+| SPX500 | lstm | 0.6907 | 0.510 | 53.7% | 0.867 | 39033 | -2.09 | -2.79 | nein |
 | SPX500 | Quantil-LightGBM | Abdeckung 10–90 %: 81.0% | IC(q50): 0.021 | Ø Intervall: 57.33 bp | | | | | |
+| NDX100 | base_rate | 0.6905 | 0.495 | 53.7% | – | 50809 | -2.65 | -2.92 | – |
+| NDX100 | momentum_logit | 0.6905 | 0.498 | 53.7% | 0.961 | 50236 | -2.66 | -2.95 | nein |
+| NDX100 | logistic | 0.6905 | 0.511 | 53.5% | 0.976 | 38933 | -2.42 | -2.64 | nein |
+| NDX100 | random_forest | 0.6904 | 0.514 | 53.4% | 0.545 | 38579 | -2.57 | -2.97 | nein |
+| NDX100 | xgboost | 0.6921 | 0.512 | 52.9% | 0.003 | 37764 | -2.33 | -2.65 | nein |
+| NDX100 | lightgbm | 0.6943 | 0.512 | 52.8% | 0.000 | 38686 | -2.30 | -2.77 | nein |
+| NDX100 | lstm | 0.6902 | 0.513 | 53.7% | 0.379 | 37521 | -2.11 | -2.25 | nein |
+| NDX100 | Quantil-LightGBM | Abdeckung 10–90 %: 79.3% | IC(q50): 0.021 | Ø Intervall: 67.67 bp | | | | | |
+| DAX40 | base_rate | 0.6930 | 0.489 | 51.1% | – | 0 | 0.00 | 0.00 | – |
+| DAX40 | momentum_logit | 0.6929 | 0.507 | 51.1% | 0.389 | 3112 | -1.84 | -0.59 | nein |
+| DAX40 | logistic | 0.6926 | 0.517 | 51.1% | 0.169 | 15618 | -1.26 | -1.16 | nein |
+| DAX40 | random_forest | 0.6920 | 0.523 | 51.6% | 0.000 | 20966 | -1.59 | -2.17 | nein |
+| DAX40 | xgboost | 0.6925 | 0.524 | 51.6% | 0.307 | 30292 | -1.62 | -2.61 | nein |
+| DAX40 | lightgbm | 0.6942 | 0.521 | 51.6% | 0.126 | 33583 | -1.67 | -2.95 | nein |
+| DAX40 | lstm | 0.6929 | 0.513 | 51.0% | 0.467 | 12994 | -1.79 | -1.50 | nein |
+| DAX40 | Quantil-LightGBM | Abdeckung 10–90 %: 82.0% | IC(q50): 0.034 | Ø Intervall: 65.49 bp | | | | | |
+| XAUUSD | base_rate | 0.6933 | 0.492 | 50.0% | – | 0 | 0.00 | 0.00 | – |
+| XAUUSD | momentum_logit | 0.6926 | 0.525 | 51.6% | 0.000 | 53805 | -3.36 | -5.80 | nein |
+| XAUUSD | logistic | 0.6925 | 0.524 | 51.4% | 0.000 | 89760 | -3.16 | -7.59 | nein |
+| XAUUSD | random_forest | 0.6916 | 0.531 | 52.1% | 0.000 | 120866 | -3.07 | -9.54 | nein |
+| XAUUSD | xgboost | 0.6921 | 0.531 | 52.1% | 0.000 | 144728 | -3.02 | -10.75 | nein |
+| XAUUSD | lightgbm | 0.6922 | 0.531 | 52.2% | 0.000 | 148444 | -3.01 | -11.11 | nein |
+| XAUUSD | lstm | 0.6921 | 0.531 | 52.1% | 0.000 | 143957 | -3.12 | -9.94 | nein |
+| XAUUSD | Quantil-LightGBM | Abdeckung 10–90 %: 83.2% | IC(q50): 0.051 | Ø Intervall: 40.18 bp | | | | | |
+| EURUSD | base_rate | 0.6931 | 0.499 | 50.3% | – | 0 | 0.00 | 0.00 | – |
+| EURUSD | momentum_logit | 0.6926 | 0.525 | 51.8% | 0.000 | 35635 | -1.19 | -1.90 | nein |
+| EURUSD | logistic | 0.6924 | 0.525 | 51.8% | 0.000 | 103323 | -0.96 | -3.18 | nein |
+| EURUSD | random_forest | 0.6910 | 0.537 | 52.6% | 0.000 | 183544 | -0.66 | -3.28 | nein |
+| EURUSD | xgboost | 0.6911 | 0.537 | 52.6% | 0.000 | 228035 | -0.66 | -3.77 | nein |
+| EURUSD | lightgbm | 0.6912 | 0.538 | 52.6% | 0.000 | 237599 | -0.65 | -3.88 | nein |
+| EURUSD | lstm | 0.6917 | 0.531 | 52.2% | 0.000 | 200746 | -0.80 | -3.81 | nein |
+| EURUSD | Quantil-LightGBM | Abdeckung 10–90 %: 83.1% | IC(q50): 0.060 | Ø Intervall: 27.53 bp | | | | | |
 
 ## Regime-Analyse (Entwicklungsdaten, Regime um einen Tag verzögert)
 

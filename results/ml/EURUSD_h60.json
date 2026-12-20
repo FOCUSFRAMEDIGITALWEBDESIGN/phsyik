@@ -1,0 +1,286 @@
+{
+ "symbol": "EURUSD",
+ "horizon_min": 60,
+ "grid_min": 15,
+ "features": [
+  "mom30",
+  "mom60",
+  "vel5",
+  "accel",
+  "trend_er",
+  "rvol_pct",
+  "range_atr",
+  "xasset_mom60",
+  "gap",
+  "hour_sin",
+  "hour_cos",
+  "dow",
+  "shock15",
+  "mom240",
+  "rv_ratio"
+ ],
+ "n_oos_predictions": 369044,
+ "oos_years": [
+  2003,
+  2004,
+  2005,
+  2006,
+  2007,
+  2008,
+  2009,
+  2010,
+  2011,
+  2012,
+  2013,
+  2014,
+  2015,
+  2016,
+  2017,
+  2018,
+  2019,
+  2020
+ ],
+ "round_trip_cost": 0.00011909317305013635,
+ "dev_end": "2020-04-30",
+ "models": {
+  "base_rate": {
+   "logloss": 0.6931441253992053,
+   "brier": 0.2499984721270148,
+   "accuracy": 0.5026284128721779,
+   "auc": 0.49858061654200536,
+   "trade_m2": {
+    "n_trades": 0,
+    "mean_net_bps": 0.0,
+    "hit_rate": null,
+    "daily_sharpe_ann": 0.0
+   },
+   "trade_m5": {
+    "n_trades": 0,
+    "mean_net_bps": 0.0,
+    "hit_rate": null,
+    "daily_sharpe_ann": 0.0
+   }
+  },
+  "momentum_logit": {
+   "logloss": 0.6925924818010457,
+   "brier": 0.24972182000844248,
+   "accuracy": 0.517548043051777,
+   "auc": 0.5253202154075547,
+   "dm_vs_base": {
+    "mean_diff": -0.0005516435981595507,
+    "dm_stat": -9.251029499807268,
+    "p_value": 2.2234068689495898e-20
+   },
+   "trade_m2": {
+    "n_trades": 35635,
+    "mean_net_bps": -1.1941255527837795,
+    "hit_rate": 0.5297881296478182,
+    "daily_sharpe_ann": -1.8952550755883228
+   },
+   "trade_m5": {
+    "n_trades": 3048,
+    "mean_net_bps": -1.8507256332667006,
+    "hit_rate": 0.5180446194225722,
+    "daily_sharpe_ann": -0.6114399942176975
+   }
+  },
+  "logistic": {
+   "logloss": 0.692377112405185,
+   "brier": 0.2496129666554068,
+   "accuracy": 0.5182905019455675,
+   "auc": 0.5246611428404822,
+   "dm_vs_base": {
+    "mean_diff": -0.0007670129940203879,
+    "dm_stat": -7.633635076726826,
+    "p_value": 2.282253431987477e-14
+   },
+   "trade_m2": {
+    "n_trades": 103323,
+    "mean_net_bps": -0.9598974924201692,
+    "hit_rate": 0.5324661498407905,
+    "daily_sharpe_ann": -3.183770370498908
+   },
+   "trade_m5": {
+    "n_trades": 12156,
+    "mean_net_bps": -1.0172707212031118,
+    "hit_rate": 0.536771964461994,
+    "daily_sharpe_ann": -0.8935901896187729
+   }
+  },
+  "random_forest": {
+   "logloss": 0.6909599739830931,
+   "brier": 0.24890879836714708,
+   "accuracy": 0.5263979362894398,
+   "auc": 0.537322833240922,
+   "dm_vs_base": {
+    "mean_diff": -0.0021841514161122515,
+    "dm_stat": -15.784709250298569,
+    "p_value": 3.964719296531507e-56
+   },
+   "trade_m2": {
+    "n_trades": 183544,
+    "mean_net_bps": -0.6634679640668888,
+    "hit_rate": 0.5420389661334611,
+    "daily_sharpe_ann": -3.2816796077973174
+   },
+   "trade_m5": {
+    "n_trades": 30085,
+    "mean_net_bps": -0.17939595528432664,
+    "hit_rate": 0.5740069802227024,
+    "daily_sharpe_ann": -0.4358107515343106
+   }
+  },
+  "xgboost": {
+   "logloss": 0.6910724043762952,
+   "brier": 0.24896340129993322,
+   "accuracy": 0.5261025785543187,
+   "auc": 0.5373831239631781,
+   "dm_vs_base": {
+    "mean_diff": -0.0020717210229101246,
+    "dm_stat": -10.247709965122665,
+    "p_value": 1.2118052164985726e-24
+   },
+   "trade_m2": {
+    "n_trades": 228035,
+    "mean_net_bps": -0.6575488977774394,
+    "hit_rate": 0.5379525072905476,
+    "daily_sharpe_ann": -3.7680894887673118
+   },
+   "trade_m5": {
+    "n_trades": 78286,
+    "mean_net_bps": -0.4548742391345061,
+    "hit_rate": 0.5582607362746851,
+    "daily_sharpe_ann": -1.561234499608013
+   }
+  },
+  "lightgbm": {
+   "logloss": 0.6912145223622527,
+   "brier": 0.2490303603310046,
+   "accuracy": 0.5258749634189961,
+   "auc": 0.5375853344233666,
+   "dm_vs_base": {
+    "mean_diff": -0.0019296030369526812,
+    "dm_stat": -8.821699196427776,
+    "p_value": 1.12735757591872e-18
+   },
+   "trade_m2": {
+    "n_trades": 237599,
+    "mean_net_bps": -0.6539673357033552,
+    "hit_rate": 0.5375569762499001,
+    "daily_sharpe_ann": -3.881603219314634
+   },
+   "trade_m5": {
+    "n_trades": 91590,
+    "mean_net_bps": -0.40868995125201607,
+    "hit_rate": 0.5558467081559122,
+    "daily_sharpe_ann": -1.5084730824087687
+   }
+  },
+  "lstm": {
+   "logloss": 0.6917176548074979,
+   "brier": 0.24928598822269965,
+   "accuracy": 0.5219350538147213,
+   "auc": 0.5307048614148835,
+   "dm_vs_base": {
+    "mean_diff": -0.0014264705917074723,
+    "dm_stat": -8.258493976841446,
+    "p_value": 1.475219087478386e-16
+   },
+   "trade_m2": {
+    "n_trades": 200746,
+    "mean_net_bps": -0.8004268934371326,
+    "hit_rate": 0.532972014386339,
+    "daily_sharpe_ann": -3.809177140174246
+   },
+   "trade_m5": {
+    "n_trades": 51640,
+    "mean_net_bps": -0.5373820894613036,
+    "hit_rate": 0.5540859798605732,
+    "daily_sharpe_ann": -1.2299391290328376
+   }
+  }
+ },
+ "best_by_logloss": "random_forest",
+ "adds_value_vs_base": {
+  "momentum_logit": false,
+  "logistic": false,
+  "random_forest": false,
+  "xgboost": false,
+  "lightgbm": false,
+  "lstm": false
+ },
+ "any_model_adds_value": false,
+ "quantile_model": {
+  "coverage_10_90": 0.8305405317523114,
+  "spearman_ic_q50": 0.05994523311665014,
+  "mean_interval_width_bps": 27.526662516366326
+ },
+ "calibration": {
+  "lightgbm": [
+   {
+    "lightgbm": "(0.0, 0.45]",
+    "mean": "0.44324351498089687",
+    "count": "39784"
+   },
+   {
+    "lightgbm": "(0.45, 0.48]",
+    "mean": "0.4731265619116086",
+    "count": "58422"
+   },
+   {
+    "lightgbm": "(0.48, 0.5]",
+    "mean": "0.4924427268410107",
+    "count": "61067"
+   },
+   {
+    "lightgbm": "(0.5, 0.52]",
+    "mean": "0.5023302736650658",
+    "count": "70378"
+   },
+   {
+    "lightgbm": "(0.52, 0.55]",
+    "mean": "0.5255574457396646",
+    "count": "87587"
+   },
+   {
+    "lightgbm": "(0.55, 1.0]",
+    "mean": "0.5551480523491488",
+    "count": "51806"
+   }
+  ],
+  "logistic": [
+   {
+    "logistic": "(0.0, 0.45]",
+    "mean": "0.4592164418754014",
+    "count": "3114"
+   },
+   {
+    "logistic": "(0.45, 0.48]",
+    "mean": "0.47059574332301607",
+    "count": "31339"
+   },
+   {
+    "logistic": "(0.48, 0.5]",
+    "mean": "0.48430508561249797",
+    "count": "117331"
+   },
+   {
+    "logistic": "(0.5, 0.52]",
+    "mean": "0.5104724038007952",
+    "count": "148390"
+   },
+   {
+    "logistic": "(0.52, 0.55]",
+    "mean": "0.5331951594571104",
+    "count": "59828"
+   },
+   {
+    "logistic": "(0.55, 1.0]",
+    "mean": "0.535390400353904",
+    "count": "9042"
+   }
+  ]
+ },
+ "lstm_error": null,
+ "runtime_s": 453.3
+}

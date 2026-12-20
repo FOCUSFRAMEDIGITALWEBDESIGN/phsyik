@@ -317,3 +317,41 @@ ML-Handelssignale jetzt mit der beobachteten Zahl der Handelstage (wie 012), nic
 **Auswirkung.** Der erste ML-Lauf (nur SPX500 fertig) wurde abgebrochen, alle Märkte neu gerechnet. Die
 anderen Modelle waren nicht betroffen (die logistische Regression mit allen Merkmalen war schon
 standardisiert).
+
+### 017 · ML: messbare Vorhersagekraft, aber kein Ertrag nach Kosten
+
+Walk-Forward je Kalenderjahr (mindestens 3 Trainingsjahre, Purge und Embargo), Ziel: Vorzeichen der
+60-Minuten-Rendite, Entscheidung alle 15 Minuten, nur Entwicklungsdaten. Modelle: Basisrate, Momentum-Logit
+(korrigiert, 016), logistische Regression, Random Forest, XGBoost, LightGBM, LSTM. „Mehrwert" heißt:
+signifikant besserer Log-Loss als die Basisrate (Diebold-Mariano p < 0,05) **und** positive Netto-Sharpe.
+
+| Markt | OOS-Vorhersagen | bestes Modell | AUC | DM-p vs. Basisrate | Netto-Sharpe (Schwelle 0,02) | Mehrwert |
+|---|---|---|---|---|---|---|
+| SPX500 | 47.621 | Random Forest | 0,514 | 0,27 | −2,99 | nein |
+| NDX100 | 50.809 | LSTM | 0,513 | 0,38 | −2,25 | nein |
+| DAX40 | 48.442 | Random Forest | 0,523 | 0,0004 | −2,17 | nein |
+| XAUUSD | 224.201 | Random Forest | 0,531 | 3·10⁻²⁰ | −9,54 | nein |
+| EURUSD | 369.044 | Random Forest | 0,537 | 4·10⁻⁵⁶ | −3,28 | nein |
+
+**Befund.** Bei DAX, Gold und EURUSD sagen die Baum-Modelle die Richtung statistisch hochsignifikant besser
+voraus als die Basisrate. Der Vorsprung ist aber klein (AUC 0,52–0,54). Als Handelssignal verliert jedes
+Modell nach Kosten; kein Modell erfüllt beide Bedingungen. Bei SPX500 und NDX100 ist schon der statistische
+Vorsprung nicht signifikant. Das komplexe LSTM ist nirgends besser als der Random Forest.
+
+**Nicht gelaufen.** GBPUSD, BTCUSD und ETHUSD: Der Lauf wurde nach 5 von 8 Märkten
+abgebrochen, um Rechenzeit und Nutzungskontingent zu sparen (`python -m quant_engine ml GBPUSD BTCUSD ETHUSD` holt das nach). Das
+Temporal Fusion Transformer-Modell ist nicht gebaut.
+
+## Gesamtergebnis (Stand 20.12.2026)
+
+- **Kein Intraday-Ansatz hat nach Kosten einen robusten Vorteil.** Alle 27 Event-Studien (Noise Band, ATR
+  Candle Breakout, ORB, Multi-Speed Momentum, Volatility Compression, Mean Reversion, Fix-Reversal,
+  Post-News-Momentum) sind REJECT, ebenso alle 19 Scanner-Hypothesen und alle ML-Signale.
+- **Tagesstudien:** Overnight-Drift und alle vier Pairs-Strategien REJECT.
+- **Einziger Kandidat: TSMOM (Multi-Asset, 126 Tage).** Er besteht alle Entwicklungsprüfungen (WF-Sharpe
+  0,76, DSR 1,00, PBO 0,36). Der Holdout ist positiv, verfehlt aber die PSR-Schwelle (Sharpe 0,44, PSR 0,82).
+  Deshalb CANDIDATE, nicht ACCEPT. Die Entscheidung fällt im vorab registrierten Forward-Test (014),
+  frühestens am 21.12.2027.
+- Die Quant-Möller-Referenzwerte (Abschnitt 15 der Aufgabe) wurden mit unabhängigen Varianten nicht
+  reproduziert. Das ist kein Beweis, dass die Originale nicht funktionieren: Deren Algorithmen, Märkte,
+  Zeiträume und Kosten sind unbekannt.
