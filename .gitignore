@@ -1,5 +1,5 @@
 # data (large, reproducible via `python -m quant_engine download`)
-data/
+/data/
 results/cache/
 results/paper/
 *.duckdb
