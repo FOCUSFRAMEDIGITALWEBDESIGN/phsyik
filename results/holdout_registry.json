@@ -21,5 +21,161 @@
     },
     "first_access": "2026-12-20T08:45:26.880162+00:00",
     "note": ""
+  },
+  "hypothesis_engine|XAUUSD": {
+    "config_hash": "32cefc2fa2f73381",
+    "config": {
+      "hypotheses": [
+        {
+          "symbol": "XAUUSD",
+          "features": [
+            "session",
+            "mom60"
+          ],
+          "levels": [
+            "ldn_ny_overlap",
+            "L"
+          ],
+          "direction": 1,
+          "horizon": 120,
+          "sample_every": 5
+        },
+        {
+          "symbol": "XAUUSD",
+          "features": [
+            "session",
+            "mom30"
+          ],
+          "levels": [
+            "ldn_ny_overlap",
+            "L"
+          ],
+          "direction": 1,
+          "horizon": 120,
+          "sample_every": 5
+        },
+        {
+          "symbol": "XAUUSD",
+          "features": [
+            "hour",
+            "mom30"
+          ],
+          "levels": [
+            "17",
+            "L"
+          ],
+          "direction": 1,
+          "horizon": 60,
+          "sample_every": 5
+        },
+        {
+          "symbol": "XAUUSD",
+          "features": [
+            "session",
+            "mom60"
+          ],
+          "levels": [
+            "ldn_ny_overlap",
+            "H"
+          ],
+          "direction": -1,
+          "horizon": 120,
+          "sample_every": 5
+        },
+        {
+          "symbol": "XAUUSD",
+          "features": [
+            "hour",
+            "mom30"
+          ],
+          "levels": [
+            "9",
+            "H"
+          ],
+          "direction": -1,
+          "horizon": 60,
+          "sample_every": 5
+        },
+        {
+          "symbol": "XAUUSD",
+          "features": [
+            "hour",
+            "mom60"
+          ],
+          "levels": [
+            "8",
+            "L"
+          ],
+          "direction": 1,
+          "horizon": 60,
+          "sample_every": 5
+        },
+        {
+          "symbol": "XAUUSD",
+          "features": [
+            "weekday",
+            "mom60"
+          ],
+          "levels": [
+            "6",
+            "L"
+          ],
+          "direction": 1,
+          "horizon": 120,
+          "sample_every": 5
+        },
+        {
+          "symbol": "XAUUSD",
+          "features": [
+            "session",
+            "mom60"
+          ],
+          "levels": [
+            "newyork",
+            "H"
+          ],
+          "direction": -1,
+          "horizon": 120,
+          "sample_every": 5
+        },
+        {
+          "symbol": "XAUUSD",
+          "features": [
+            "hour",
+            "mom30"
+          ],
+          "levels": [
+            "8",
+            "H"
+          ],
+          "direction": -1,
+          "horizon": 60,
+          "sample_every": 5
+        },
+        {
+          "symbol": "XAUUSD",
+          "features": [
+            "session",
+            "mom30"
+          ],
+          "levels": [
+            "ldn_ny_overlap",
+            "H"
+          ],
+          "direction": -1,
+          "horizon": 120,
+          "sample_every": 5
+        }
+      ]
+    },
+    "first_access": "2026-12-20T08:58:38.846551+00:00",
+    "accesses": [
+      "2026-12-20T08:58:38.846551+00:00"
+    ],
+    "contaminated": true,
+    "note": "",
+    "notes": [
+      "2026-12-20: this holdout evaluation used scanner output computed with the unweighted day-mean bug (RESEARCH_LOG 004) and a time-exit unit bug (RESEARCH_LOG 005; positions held to session close). All 10 hypotheses were negative on dev and rejected. After both fixes the re-scan validated 0 hypotheses, so no new holdout evaluation is needed."
+    ]
   }
 }

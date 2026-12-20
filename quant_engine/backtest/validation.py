@@ -250,8 +250,8 @@ def purged_kfold(times_start: pd.Series, times_end: pd.Series, n_splits: int = 5
     """Yield (train_idx, test_idx) with purging of observations whose label horizon
     [start, end] overlaps the test period and an embargo after each test fold."""
     n = len(times_start)
-    ts = np.asarray(pd.DatetimeIndex(times_start).asi8)
-    te = np.asarray(pd.DatetimeIndex(times_end).asi8)
+    ts = np.asarray(pd.DatetimeIndex(times_start).as_unit("ns").asi8)
+    te = np.asarray(pd.DatetimeIndex(times_end).as_unit("ns").asi8)
     folds = np.array_split(np.arange(n), n_splits)
     emb = int(n * embargo_frac)
     for f in folds:
