@@ -22,7 +22,9 @@ def _load_1m_cached(symbol: str) -> pd.DataFrame:
         build_bars(symbol)
     df = pd.read_parquet(path)
     df["ts"] = pd.to_datetime(df["ts"], utc=True)
-    return df
+    from .quality import drop_bad_periods
+
+    return drop_bad_periods(df, symbol).reset_index(drop=True)
 
 
 def load_bars(symbol: str, tf: str = "1m", start: str | None = None, end: str | None = None,

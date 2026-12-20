@@ -10,6 +10,8 @@
 """
 from __future__ import annotations
 
+import contextlib
+import fcntl
 import hashlib
 import itertools
 import json
@@ -59,9 +61,26 @@ class HoldoutGuard:
         self.reg = json.loads(path.read_text()) if path.exists() else {}
 
     def _save(self):
-        self.path.write_text(json.dumps(self.reg, indent=2, default=str))
+        tmp = self.path.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(self.reg, indent=2, default=str))
+        tmp.replace(self.path)  # atomic on POSIX
+
+    @contextlib.contextmanager
+    def _locked(self):
+        """Exclusive lock + fresh read, so parallel study processes cannot overwrite each other."""
+        with open(self.path.with_suffix(".lock"), "w") as fh:
+            fcntl.flock(fh, fcntl.LOCK_EX)
+            try:
+                self.reg = json.loads(self.path.read_text()) if self.path.exists() else {}
+                yield
+            finally:
+                fcntl.flock(fh, fcntl.LOCK_UN)
 
     def unlock(self, study: str, instrument: str, config: dict, force: bool = False, note: str = "") -> bool:
+        with self._locked():
+            return self._unlock(study, instrument, config, force, note)
+
+    def _unlock(self, study: str, instrument: str, config: dict, force: bool = False, note: str = "") -> bool:
         key = f"{study}|{instrument}"
         h = config_hash(config)
         rec = self.reg.get(key)
@@ -91,14 +110,36 @@ class HoldoutGuard:
         return self.reg
 
 
+def invalidate_holdout_records(instrument: str, reason: str, overlap_note: str) -> list[str]:
+    """The data of ``instrument`` changed (e.g. a corrupted period was removed), so earlier
+    holdout evaluations are void. Their records are archived unchanged under ``_archived`` and
+    replaced by records that are flagged contaminated, because the new holdout can overlap
+    data whose results were already seen. Returns the affected keys."""
+    g = HoldoutGuard()
+    with g._locked():
+        return _invalidate(g, instrument, reason, overlap_note)
+
+
+def _invalidate(g: "HoldoutGuard", instrument: str, reason: str, overlap_note: str) -> list[str]:
+    now = datetime.now(timezone.utc).isoformat()
+    keys = [k for k in g.reg if not k.startswith("_") and k.split("|")[-1] == instrument]
+    for k in keys:
+        g.reg.setdefault("_archived", []).append({"key": k, "archived": now, "reason": reason, "record": g.reg[k]})
+        g.reg[k] = {"config_hash": None, "accesses": [], "contaminated": True,
+                    "preguard_notes": [f"{now[:10]}: {reason} {overlap_note}"]}
+    g._save()
+    return keys
+
+
 def record_preguard_access(study: str, instrument: str, note: str):
     """Log holdout exposure that happened before the guard existed (transparency)."""
     g = HoldoutGuard()
-    key = f"{study}|{instrument}"
-    rec = g.reg.setdefault(key, {"config_hash": None, "accesses": [], "contaminated": True})
-    rec["contaminated"] = True
-    rec.setdefault("preguard_notes", []).append(note)
-    g._save()
+    with g._locked():
+        key = f"{study}|{instrument}"
+        rec = g.reg.setdefault(key, {"config_hash": None, "accesses": [], "contaminated": True})
+        rec["contaminated"] = True
+        rec.setdefault("preguard_notes", []).append(note)
+        g._save()
 
 
 # =========================================================================== walk-forward
@@ -194,7 +235,11 @@ def pbo_cscv(M: np.ndarray, S: int = 16, metric: Callable[[np.ndarray], np.ndarr
         is_best.append(is_perf[n_star])
         oos_of_best.append(oos_perf[n_star])
     logits = np.array(logits)
-    slope = float(np.polyfit(is_best, oos_of_best, 1)[0]) if len(set(is_best)) > 1 else float("nan")
+    # performance degradation slope on finite pairs only (a configuration without trades in a
+    # block has metric -inf)
+    xb, yb = np.asarray(is_best, float), np.asarray(oos_of_best, float)
+    fin = np.isfinite(xb) & np.isfinite(yb)
+    slope = float(np.polyfit(xb[fin], yb[fin], 1)[0]) if fin.sum() > 2 and len(set(xb[fin])) > 1 else float("nan")
     return {"pbo": float(np.mean(logits <= 0)), "n_combinations": len(combos), "logits": logits.tolist(),
             "perf_degradation_slope": slope, "prob_oos_loss": float(np.mean(np.array(oos_of_best) < 0))}
 

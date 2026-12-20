@@ -10,6 +10,7 @@
     python -m quant_engine ml SYMBOL [...]
     python -m quant_engine regimes               # strategy performance by market regime
     python -m quant_engine paper [--days N]       # local paper-trading replay
+    python -m quant_engine quality [SYMBOL ...]   # 1m data vs. Yahoo reference (writes results/data_quality.json)
     python -m quant_engine index                 # rebuild results/index.json
     python -m quant_engine serve [--port 8000]    # FastAPI + dashboard
     python -m quant_engine all                   # full research programme
@@ -32,6 +33,7 @@ def main(argv=None):
     ap.add_argument("--port", type=int, default=8000)
     ap.add_argument("--days", type=int, default=60)
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--skip-existing", action="store_true")
     a = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     syms = a.symbols or list(INSTRUMENTS)
@@ -41,7 +43,7 @@ def main(argv=None):
         print(download_all(force=a.force))
     elif a.cmd == "studies":
         from .research.runner import build_index, run_event_studies
-        print(run_event_studies(a.only, a.instruments))
+        print(run_event_studies(a.only, a.instruments, skip_existing=a.skip_existing))
         build_index()
     elif a.cmd == "daily-studies":
         from .research.runner import build_index, run_daily_studies
@@ -75,6 +77,10 @@ def main(argv=None):
     elif a.cmd == "paper":
         from .paper.engine import run_paper_replay
         print(run_paper_replay(days=a.days))
+    elif a.cmd == "quality":
+        from .data.quality import run_quality_report
+        for s, r in run_quality_report(a.symbols or None).items():
+            print(s, {k: r.get(k) for k in ("n_days_compared", "median_abs_log_diff", "n_flagged_days", "flagged_runs", "error")})
     elif a.cmd == "index":
         from .research.runner import build_index
         build_index()
@@ -82,6 +88,7 @@ def main(argv=None):
         import uvicorn
         uvicorn.run("quant_engine.api.app:app", host="0.0.0.0", port=a.port)
     elif a.cmd == "all":
+        main(["quality"])
         main(["seasonality"])
         main(["analytics"])
         main(["scan"])

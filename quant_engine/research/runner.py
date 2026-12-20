@@ -17,12 +17,15 @@ from .catalog import DAILY_STUDIES, EVENT_STUDIES
 log = logging.getLogger(__name__)
 
 
-def run_event_studies(only: list[str] | None = None, instruments: list[str] | None = None):
+def run_event_studies(only: list[str] | None = None, instruments: list[str] | None = None,
+                      skip_existing: bool = False):
     done = []
     for spec in EVENT_STUDIES:
         if only and spec.study not in only:
             continue
         if instruments and spec.instrument not in instruments:
+            continue
+        if skip_existing and (RESULTS_DIR / "studies" / f"{spec.study}__{spec.instrument}.json").exists():
             continue
         t0 = time.time()
         try:
@@ -75,6 +78,6 @@ def build_index() -> dict:
             "holdout_profit_factor": ho.get("profit_factor"),
             "reference": r.get("reference"),
         })
-    idx = {"generated": pd.Timestamp.utcnow().isoformat(), "studies": rows}
+    idx = {"generated": pd.Timestamp.now("UTC").isoformat(), "studies": rows}
     (RESULTS_DIR / "index.json").write_text(json.dumps(jsonable(idx), indent=1))
     return idx

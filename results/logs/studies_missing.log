@@ -1,0 +1,40 @@
+2026-12-20 13:04:25,928 INFO quant_engine.backtest.study: study intraday_mean_reversion XAUUSD -> REJECT (88s)
+2026-12-20 13:04:25,929 INFO quant_engine.research.runner: DONE intraday_mean_reversion XAUUSD REJECT
+/usr/local/lib/python3.13/site-packages/numpy/lib/_polynomial_impl.py:676: RuntimeWarning: invalid value encountered in divide
+  lhs /= scale
+ ** On entry to DLASCL parameter number  4 had an illegal value
+ ** On entry to DLASCL parameter number  4 had an illegal value
+ ** On entry to DLASCL parameter number  4 had an illegal value
+ ** On entry to DLASCL parameter number  4 had an illegal value
+ ** On entry to DLASCL parameter number  5 had an illegal value
+ ** On entry to DLASCL parameter number  4 had an illegal value
+2026-12-20 13:04:48,118 ERROR quant_engine.research.runner: FAILED intraday_mean_reversion BTCUSD
+Traceback (most recent call last):
+  File "/home/user/phsyik/quant_engine/research/runner.py", line 32, in run_event_studies
+    rep = run_study(spec.study, spec.cls, spec.grid, spec.instrument, spec.tf, spec.rth_only,
+                    base_params=spec.base_params, description=spec.description,
+                    reference=spec.reference, start=spec.start)
+  File "/home/user/phsyik/quant_engine/backtest/study.py", line 126, in run_study
+    pbo = pbo_cscv(R.to_numpy(), S=16) if R.shape[1] >= 4 else {"pbo": None, "note": "grid too small"}
+          ~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/phsyik/quant_engine/backtest/validation.py", line 197, in pbo_cscv
+    slope = float(np.polyfit(is_best, oos_of_best, 1)[0]) if len(set(is_best)) > 1 else float("nan")
+                  ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/numpy/lib/_polynomial_impl.py", line 677, in polyfit
+    c, resids, rank, s = lstsq(lhs, rhs, rcond)
+                         ~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/numpy/linalg/_linalg.py", line 2539, in lstsq
+    x, resids, rank, s = _umath_linalg.lstsq(a, b, rcond,
+                         ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+                                             signature=signature)
+                                             ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/numpy/linalg/_linalg.py", line 156, in _raise_linalgerror_lstsq
+    raise LinAlgError("SVD did not converge in Linear Least Squares")
+numpy.linalg.LinAlgError: SVD did not converge in Linear Least Squares
+
+2026-12-20 13:06:52,733 INFO quant_engine.backtest.study: study fix_reversal XAUUSD -> REJECT (125s)
+2026-12-20 13:06:52,744 INFO quant_engine.research.runner: DONE fix_reversal XAUUSD REJECT
+2026-12-20 13:10:09,996 INFO quant_engine.backtest.study: study fix_reversal EURUSD -> REJECT (197s)
+2026-12-20 13:10:10,008 INFO quant_engine.research.runner: DONE fix_reversal EURUSD REJECT
+2026-12-20 13:13:00,494 INFO quant_engine.backtest.study: study fix_reversal GBPUSD -> REJECT (170s)
+2026-12-20 13:13:00,507 INFO quant_engine.research.runner: DONE fix_reversal GBPUSD REJECT

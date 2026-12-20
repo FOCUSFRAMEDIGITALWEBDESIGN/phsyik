@@ -13,3 +13,5 @@ dashboard/dist/
 *.egg-info/
 .env
 dashboard/tsconfig.tsbuildinfo
+results/holdout_registry.lock
+results/*.json.tmp

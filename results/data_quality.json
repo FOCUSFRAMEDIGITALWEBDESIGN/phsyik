@@ -1,0 +1,119 @@
+{
+ "SPX500": {
+  "symbol": "SPX500",
+  "reference": "^GSPC",
+  "n_days_compared": 3604,
+  "median_abs_log_diff": 0.0006439278342558243,
+  "p99_abs_log_diff": 0.005310614570438971,
+  "max_abs_log_diff": 0.016028466059942154,
+  "n_flagged_days": 0,
+  "flagged_runs": [],
+  "tolerance": 0.1,
+  "known_bad_periods": []
+ },
+ "NDX100": {
+  "symbol": "NDX100",
+  "reference": "^NDX",
+  "n_days_compared": 3604,
+  "median_abs_log_diff": 0.00041332778146379256,
+  "p99_abs_log_diff": 0.0035161247396153957,
+  "max_abs_log_diff": 0.009854293923837293,
+  "n_flagged_days": 0,
+  "flagged_runs": [],
+  "tolerance": 0.1,
+  "known_bad_periods": []
+ },
+ "DAX40": {
+  "symbol": "DAX40",
+  "reference": "^GDAXI",
+  "n_days_compared": 2744,
+  "median_abs_log_diff": 0.0007475882710292255,
+  "p99_abs_log_diff": 0.005120642096662322,
+  "max_abs_log_diff": 0.012306848199621013,
+  "n_flagged_days": 0,
+  "flagged_runs": [],
+  "tolerance": 0.1,
+  "known_bad_periods": [
+   {
+    "start": "2020-06-14 22:00",
+    "end": "2023-12-03 23:00",
+    "reason": "HistData GRXEUR file holds a different index in this period: level 3,000-4,400 instead of 11,000-16,000 (consistent with Euro Stoxx 50), jump of -133% log return on 2020-06-15 and +131% on 2023-12-04. 637,707 one-minute bars removed (RESEARCH_LOG 009)."
+   }
+  ]
+ },
+ "XAUUSD": {
+  "symbol": "XAUUSD",
+  "reference": "GC=F",
+  "n_days_compared": 4030,
+  "median_abs_log_diff": 0.0016627012303428797,
+  "p99_abs_log_diff": 0.016246695410007683,
+  "max_abs_log_diff": 0.05760839448678342,
+  "n_flagged_days": 0,
+  "flagged_runs": [],
+  "tolerance": 0.1,
+  "known_bad_periods": []
+ },
+ "EURUSD": {
+  "symbol": "EURUSD",
+  "reference": "EURUSD=X",
+  "n_days_compared": 5489,
+  "median_abs_log_diff": 0.0016166489585771634,
+  "p99_abs_log_diff": 0.015397871697688867,
+  "max_abs_log_diff": 0.14031684343966336,
+  "n_flagged_days": 1,
+  "flagged_runs": [
+   {
+    "start": "2008-12-08",
+    "end": "2008-12-08"
+   }
+  ],
+  "tolerance": 0.1,
+  "known_bad_periods": []
+ },
+ "GBPUSD": {
+  "symbol": "GBPUSD",
+  "reference": "GBPUSD=X",
+  "n_days_compared": 5501,
+  "median_abs_log_diff": 0.001734619583273001,
+  "p99_abs_log_diff": 0.014656696617882325,
+  "max_abs_log_diff": 0.0629480864464436,
+  "n_flagged_days": 0,
+  "flagged_runs": [],
+  "tolerance": 0.1,
+  "known_bad_periods": []
+ },
+ "BTCUSD": {
+  "symbol": "BTCUSD",
+  "reference": "BTC-USD",
+  "n_days_compared": 3284,
+  "median_abs_log_diff": 0.0008881620669315132,
+  "p99_abs_log_diff": 0.024230201568356726,
+  "max_abs_log_diff": 0.10002904859464452,
+  "n_flagged_days": 1,
+  "flagged_runs": [
+   {
+    "start": "2017-12-23",
+    "end": "2017-12-23"
+   }
+  ],
+  "tolerance": 0.1,
+  "known_bad_periods": []
+ },
+ "ETHUSD": {
+  "symbol": "ETHUSD",
+  "reference": "ETH-USD",
+  "n_days_compared": 3200,
+  "median_abs_log_diff": 0.0009455517997554372,
+  "p99_abs_log_diff": 0.028065501868050746,
+  "max_abs_log_diff": 0.1164002084520203,
+  "n_flagged_days": 1,
+  "flagged_runs": [
+   {
+    "start": "2017-12-23",
+    "end": "2017-12-23"
+   }
+  ],
+  "tolerance": 0.1,
+  "known_bad_periods": []
+ }
+}

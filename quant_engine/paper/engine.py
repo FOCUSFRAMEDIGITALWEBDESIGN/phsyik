@@ -89,7 +89,7 @@ def kill_switch_active() -> str | None:
 
 
 def set_kill_switch(reason: str = "manual"):
-    KILL_FILE.write_text(f"{pd.Timestamp.utcnow().isoformat()} {reason}")
+    KILL_FILE.write_text(f"{pd.Timestamp.now("UTC").isoformat()} {reason}")
 
 
 def reset_kill_switch():
@@ -116,7 +116,7 @@ def run_paper_replay(days: int = 60, specs: list[LiveSpec] | None = None, capita
     limits = limits or RiskLimits()
     status = {"mode": "replay", "capital_eur": capital_eur, "n_strategies": len(specs), "days": days,
               "mechanics_test": mechanics_test, "limits": limits.__dict__,
-              "generated": pd.Timestamp.utcnow().isoformat(),
+              "generated": pd.Timestamp.now("UTC").isoformat(),
               "strategies": [{"key": s.key, "verdict": s.verdict, "params": s.params, "weight": s.weight} for s in specs]}
     if mechanics_test:
         status["warning"] = ("MECHANICS TEST: explicitly selected configurations that did NOT pass validation. "

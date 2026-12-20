@@ -6,6 +6,7 @@ import itertools
 import json
 import logging
 import math
+import os
 import multiprocessing as mp
 import time
 from concurrent.futures import ProcessPoolExecutor
@@ -98,6 +99,7 @@ def run_study(study: str, strategy_cls, grid: dict, instrument: str, tf: str = "
 
     # ---------------- 1. grid on development data only
     _G.update(bars=dev, inst=inst, rf=rf, cls=strategy_cls)
+    workers = int(os.environ.get("QE_WORKERS", workers))  # lower on memory-constrained machines
     jobs = [(p, base_cfg.__dict__) for p in combos]
     if workers > 1 and len(jobs) > 1:
         with ProcessPoolExecutor(max_workers=workers, mp_context=mp.get_context("fork")) as ex:
@@ -192,7 +194,7 @@ def run_study(study: str, strategy_cls, grid: dict, instrument: str, tf: str = "
     report = {
         "study": study, "instrument": instrument, "instrument_name": inst.name, "timeframe": tf,
         "rth_only": rth_only, "description": description, "strategy": strategy_cls.__name__,
-        "generated": pd.Timestamp.utcnow().isoformat(), "runtime_s": round(time.time() - t0, 1),
+        "generated": pd.Timestamp.now("UTC").isoformat(), "runtime_s": round(time.time() - t0, 1),
         "data": {"start": str(pd.DatetimeIndex(bars_all["tday"]).min().date()),
                  "end": str(pd.DatetimeIndex(bars_all["tday"]).max().date()),
                  "holdout_boundary": str(boundary.date()), "n_bars": int(len(bars_all)),
@@ -324,7 +326,7 @@ def run_vector_study(study: str, fn, grid: dict, label: str, periods: int = 252,
     verdict = ("ACCEPT" if dev_ok and checks.get("holdout_positive") and checks.get("holdout_psr")
                else "CANDIDATE (development evidence only; holdout not confirming)" if dev_ok else "REJECT")
     report = {"study": study, "instrument": label, "instrument_name": label, "timeframe": "1d", "description": description,
-              "strategy": fn.__name__, "generated": pd.Timestamp.utcnow().isoformat(),
+              "strategy": fn.__name__, "generated": pd.Timestamp.now("UTC").isoformat(),
               "runtime_s": round(time.time() - t0, 1),
               "data": {"start": str(probe.index.min().date()), "end": str(probe.index.max().date()),
                        "holdout_boundary": str(boundary.date())},

@@ -1,6 +1,9 @@
-"""Generate docs/RESULTS.md from the study JSON files in results/studies.
+"""Generate docs/RESULTS.md from the result files in results/.
 
-Every number in the generated file is read from a study report; nothing is typed by hand.
+Sections: strategy studies, conditional-probability scanner, hypothesis engine,
+intraday event windows, time-series diagnostics, machine learning and regimes.
+Every number in the generated file is read from a result file; nothing is typed by hand.
+Sections whose result files do not exist yet are omitted.
 Run:  python scripts/summarize_studies.py
 """
 from __future__ import annotations
@@ -9,7 +12,9 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-STUDIES = ROOT / "results" / "studies"
+RES = ROOT / "results"
+STUDIES = RES / "studies"
+SYMBOLS = ["SPX500", "NDX100", "DAX40", "XAUUSD", "EURUSD", "GBPUSD", "BTCUSD", "ETHUSD"]
 OUT = ROOT / "docs" / "RESULTS.md"
 
 
@@ -99,8 +104,116 @@ def main() -> None:
     for r in rows:
         L.append(f"| {r['study']} | {r['instrument']} | " +
                  " | ".join("✓" if r["checks"].get(k) else ("✗" if k in r["checks"] else "–") for k in keys) + " |")
+    L += research_sections()
     OUT.write_text("\n".join(L) + "\n")
     print(f"wrote {OUT} ({len(rows)} studies)")
+
+
+def _load(path: Path):
+    return json.loads(path.read_text()) if path.exists() else None
+
+
+def research_sections() -> list[str]:
+    L: list[str] = []
+    # ------------------------------------------------------------ scanner
+    scans = {s: _load(RES / "scanner" / f"{s}_summary.json") for s in SYMBOLS}
+    scans = {k: v for k, v in scans.items() if v}
+    if scans:
+        L += ["", "## Bedingter Wahrscheinlichkeits-Scanner", "",
+              "Nur Entwicklungsdaten. Entdeckung/Validierung zeitlich getrennt. BH-FDR über alle Tests. "
+              "*Validiert* = BH-signifikant in der Entdeckung, gleiches Vorzeichen und p < 0,05 in der Validierung, "
+              "EV nach Round-Trip-Kosten in beiden Teilen positiv.", "",
+              "| Markt | Dev-Ende | Split | Stichproben | Tests | BH-signifikant (Entdeckung) | Validiert | Round Trip (bp) |",
+              "|---|---|---|---|---|---|---|---|"]
+        for sym, v in scans.items():
+            L.append(f"| {sym} | {v.get('dev_end')} | {v.get('split_day')} | {v.get('n_samples')} | {v.get('n_tests')} | "
+                     f"{v.get('n_bh_significant_disc')} | {v.get('n_validated')} | {f(v.get('round_trip_cost', 0) * 1e4)} |")
+    # ------------------------------------------------------------ hypotheses
+    hyps = {s: _load(RES / "hypotheses" / f"{s}.json") for s in SYMBOLS}
+    hyps = {k: v for k, v in hyps.items() if v}
+    if hyps:
+        L += ["", "## Hypothesen-Engine", "",
+              "Validierte Scanner-Bedingungen werden als Regeln realistisch gebacktestet; DSR über *alle* gescannten Tests.", "",
+              "| Markt | Hypothese | Dev Sharpe | Dev Trades | Dev PF | Kosten×2 Sharpe | DSR | Holdout Sharpe | Holdout PSR | Urteil |",
+              "|---|---|---|---|---|---|---|---|---|---|"]
+        for sym, v in hyps.items():
+            if not v.get("hypotheses"):
+                L.append(f"| {sym} | keine validierte Bedingung ({v.get('n_tests_scanned')} Tests) | – | – | – | – | – | – | – | – |")
+            for h in v.get("hypotheses", []):
+                d, ho = h.get("dev_backtest", {}), h.get("holdout", {}) or {}
+                L.append(f"| {sym} | `{h['hypothesis']}` | {f(d.get('sharpe'))} | {d.get('n_trades')} | {f(d.get('profit_factor'))} | "
+                         f"{f(h.get('dev_costs_x2_sharpe'))} | {f(h.get('dsr_all_tests'))} | {f(ho.get('sharpe'))} | "
+                         f"{f(ho.get('psr_0'))} | **{h.get('verdict')}** |")
+    # ------------------------------------------------------------ event windows
+    seas = {s: _load(RES / "seasonality" / f"{s}.json") for s in SYMBOLS}
+    seas = {k: v for k, v in seas.items() if v}
+    if seas:
+        L += ["", "## Intraday-Ereignisfenster", "",
+              "Entwicklungsdaten. Fenster an jedem Handelstag zur angegebenen Uhrzeit (kein Wirtschaftskalender). "
+              "*Fortsetzung* = Anteil der Tage, an denen die 60-Minuten-Rendite nach dem Anker dasselbe Vorzeichen hat "
+              "wie die 30 Minuten davor; Binomialtest gegen 50 %. Mittelwert und t-Wert der Rendite 60 Minuten nach dem Anker "
+              "(brutto, vor Kosten).", "",
+              "| Markt | Anker | Tage | Ø Rendite +60 min (bp) | t | Fortsetzung | p (binomial) | signifikante Minuten (BH) |",
+              "|---|---|---|---|---|---|---|---|"]
+        for sym, v in seas.items():
+            for anc, e in (v.get("events") or {}).items():
+                if not e.get("n"):
+                    continue
+                L.append(f"| {sym} | {anc} | {e['n']} | {f(e.get('post60_mean_bps'))} | {f(e.get('post60_t'))} | "
+                         f"{f(e.get('persistence_p'), pct=True)} | {f(e.get('persistence_binom_p'), 3)} | {v.get('n_minutes_bh_significant')} |")
+    # ------------------------------------------------------------ analytics
+    ana = {s: _load(RES / "analytics" / f"{s}.json") for s in SYMBOLS}
+    ana = {k: v for k, v in ana.items() if v}
+    if ana:
+        L += ["", "## Zeitreihen-Diagnostik (Tagesrenditen, Entwicklungsdaten)", "",
+              "| Markt | Tage | Vol p.a. | Schiefe | Exz. Kurtosis | VR(5) p | Hurst | LB(10) p Rendite | LB(10) p Rendite² | bestes Vol-Modell (AIC) | EVT ξ links | VaR 99 % (EVT) | ES 99 % (EVT) | Fourier p | Markov p (Unabh.) | MI p | P(μ>0) |",
+              "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+        for sym, a in ana.items():
+            vr5 = next((x for x in a.get("variance_ratios", []) if x.get("q") == 5), {})
+            lb = (a.get("ljung_box_returns") or {}).get("10", {})
+            lb2 = (a.get("ljung_box_sq_returns") or {}).get("10", {})
+            ret = a.get("returns", {})
+            evt = a.get("evt_left", {})
+            L.append(f"| {sym} | {a.get('n_days')} | {f(ret.get('ann_vol'), pct=True)} | {f(ret.get('skew'))} | "
+                     f"{f(ret.get('excess_kurtosis'), 1)} | {f(vr5.get('p'))} | {f(a.get('hurst_daily'))} | "
+                     f"{f(lb.get('p', lb.get('lb_pvalue')), 3)} | {f(lb2.get('p', lb2.get('lb_pvalue')), 3)} | "
+                     f"{(a.get('volatility_models') or {}).get('best_by_aic', '–')} | {f(evt.get('xi'))} | "
+                     f"{f(evt.get('var_0.99'), pct=True)} | {f(evt.get('es_0.99'), pct=True)} | "
+                     f"{f((a.get('fourier_returns') or {}).get('fisher_p'))} | {f((a.get('markov_chain') or {}).get('p_independence'))} | "
+                     f"{f((a.get('mi_lag1') or {}).get('p'))} | {f((a.get('bayes_daily_mean') or {}).get('p_gt_0'))} |")
+    # ------------------------------------------------------------ ML
+    mls = {s: _load(RES / "ml" / f"{s}_h60.json") for s in SYMBOLS}
+    mls = {k: v for k, v in mls.items() if v}
+    if mls:
+        L += ["", "## Machine Learning (Walk-Forward, 60-Minuten-Horizont, Entwicklungsdaten)", "",
+              "Log-Loss gegen die Basisrate (Diebold-Mariano). *Mehrwert* verlangt DM-p < 0,05, niedrigeren Log-Loss "
+              "**und** positive kostenbereinigte Sharpe der Handelsregel (|p − 0,5| > 0,02).", "",
+              "| Markt | Modell | Log-Loss | AUC | Trefferquote | DM p | Trades | Ø netto (bp) | Sharpe netto | Mehrwert |",
+              "|---|---|---|---|---|---|---|---|---|---|"]
+        for sym, m in mls.items():
+            for name, r in (m.get("models") or {}).items():
+                t = r.get("trade_m2", {})
+                dm = r.get("dm_vs_base") or {}
+                L.append(f"| {sym} | {name} | {f(r.get('logloss'), 4)} | {f(r.get('auc'), 3)} | {f(r.get('accuracy'), pct=True)} | "
+                         f"{f(dm.get('p_value'), 3) if dm else '–'} | {t.get('n_trades', '–')} | {f(t.get('mean_net_bps'))} | "
+                         f"{f(t.get('daily_sharpe_ann'))} | {'ja' if (m.get('adds_value_vs_base') or {}).get(name) else ('–' if name == 'base_rate' else 'nein')} |")
+            q = m.get("quantile_model") or {}
+            L.append(f"| {sym} | Quantil-LightGBM | Abdeckung 10–90 %: {f(q.get('coverage_10_90'), pct=True)} | "
+                     f"IC(q50): {f(q.get('spearman_ic_q50'), 3)} | Ø Intervall: {f(q.get('mean_interval_width_bps'))} bp | | | | | |")
+    # ------------------------------------------------------------ regimes
+    reg = _load(RES / "regimes.json")
+    if reg and reg.get("cells"):
+        cells = reg["cells"]
+        sig = reg.get("significant_positive_cells", [])
+        L += ["", "## Regime-Analyse (Entwicklungsdaten, Regime um einen Tag verzögert)", "",
+              f"{len(cells)} Zellen (Studie × Regime). Signifikant positive Zellen nach BH-Korrektur (Mittelwert ≠ 0): **{len(sig)}**.", ""]
+        if sig:
+            L += ["| Studie | Markt | Dimension | Regime | Tage | Ø Tagesrendite (bp) | Sharpe | p (BH) |",
+                  "|---|---|---|---|---|---|---|---|"]
+            for c in sig[:40]:
+                L.append(f"| {c['study']} | {c['instrument']} | {c['dimension']} | {c['regime']} | {c['n_days']} | "
+                         f"{f(c['mean_bps'])} | {f(c['sharpe'])} | {f(c.get('p_mean_zero_bh'), 3)} |")
+    return L
 
 
 if __name__ == "__main__":

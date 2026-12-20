@@ -323,7 +323,8 @@ def literature():
 @app.get("/api/docs/{name}")
 def docs(name: str):
     allowed = {"research_log": "RESEARCH_LOG.md", "roadmap": "ROADMAP.md", "methodology": "METHODOLOGY.md",
-               "cost_model": "COST_MODEL.md", "literature": "LITERATURE.md", "readme": "../README.md"}
+               "cost_model": "COST_MODEL.md", "literature": "LITERATURE.md", "results": "RESULTS.md",
+               "readme": "../README.md"}
     if name not in allowed:
         raise HTTPException(404)
     p = (DOCS / allowed[name]).resolve()
@@ -337,7 +338,11 @@ if DIST.exists():
 
     @app.get("/{path:path}")
     def spa(path: str):
-        f = DIST / path
-        if path and f.exists() and f.is_file():
+        if path == "api" or path.startswith("api/"):
+            raise HTTPException(404, "unknown API endpoint")
+        root = DIST.resolve()
+        f = (root / path).resolve()
+        # only serve files inside dashboard/dist (no path traversal)
+        if path and f.is_relative_to(root) and f.is_file():
             return FileResponse(f)
-        return FileResponse(DIST / "index.html")
+        return FileResponse(root / "index.html")

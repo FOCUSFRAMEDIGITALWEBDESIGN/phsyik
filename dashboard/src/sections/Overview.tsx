@@ -42,7 +42,9 @@ export default function Overview() {
   ];
   const scanner = Object.entries((data.scanner ?? {}) as Record<string, J>);
   const ml = Object.entries((data.ml ?? {}) as Record<string, J>);
-  const reg = Object.entries((data.holdout_registry ?? {}) as Record<string, J>);
+  const regAll = (data.holdout_registry ?? {}) as Record<string, J>;
+  const reg = Object.entries(regAll).filter(([k]) => !k.startsWith("_"));
+  const archived = (Array.isArray(regAll._archived) ? regAll._archived : []) as J[];
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
@@ -103,6 +105,12 @@ export default function Overview() {
             ))}
           </tbody>
         </table>
+          {archived.length > 0 && (
+            <p className="mt-2 text-[11px] text-ink2">
+              Archiviert (Auswertung auf fehlerhaften Daten, ungültig): {archived.map((a) => a.key).join(", ")}.
+              Grund: {String(archived[0]?.reason ?? "")}
+            </p>
+          )}
       </Card>
     </div>
   );

@@ -115,10 +115,10 @@ def walk_forward_ml(symbol: str, horizon: int = 60, grid: int = 15, test_years: 
     df, feats, boundary = make_dataset(symbol, horizon, grid, start)
     years = sorted(pd.DatetimeIndex(df.index).year.unique())
     test_years_list = years[min_train_years:]
-    cost = round_trip_cost_return(symbol, float(np.exp(np.log(1)) * 1))  # placeholder, replaced below
     price = float(load_bars(symbol, "1m").close.median())
     cost = round_trip_cost_return(symbol, price)
     preds = []
+    lstm_error = None
     emb = pd.Timedelta(minutes=horizon * 2)
     for ty in test_years_list[::test_years]:
         te = df[pd.DatetimeIndex(df.index).year.isin(range(ty, ty + test_years))]
@@ -157,7 +157,7 @@ def walk_forward_ml(symbol: str, horizon: int = 60, grid: int = 15, test_years: 
                 out["lstm"] = _lstm_predict(tr, te, feats)
             except Exception as exc:  # torch missing or failure -> recorded
                 out["lstm"] = np.nan
-                out.attrs["lstm_error"] = str(exc)
+                lstm_error = str(exc)
         preds.append(out)
     P = pd.concat(preds)
     model_cols = ["base_rate", "momentum_logit", "logistic", "random_forest", "xgboost", "lightgbm"]
@@ -205,7 +205,7 @@ def walk_forward_ml(symbol: str, horizon: int = 60, grid: int = 15, test_years: 
               "best_by_logloss": best, "adds_value_vs_base": adds_value, "any_model_adds_value": any(adds_value.values()),
               "quantile_model": {"coverage_10_90": cover, "spearman_ic_q50": ic,
                                  "mean_interval_width_bps": float((P["q90"] - P["q10"]).mean() * 1e4)},
-              "calibration": calib, "lstm_error": P.attrs.get("lstm_error"),
+              "calibration": calib, "lstm_error": lstm_error,
               "runtime_s": round(time.time() - t0, 1)}
     (ML_DIR / f"{symbol}_h{horizon}.json").write_text(json.dumps(report, indent=1, default=float))
     return report

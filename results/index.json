@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-20T12:58:01.351418+00:00",
+ "generated": "2026-12-20T13:01:28.389290+00:00",
  "studies": [
   {
    "file": "atr_candle_breakout__BTCUSD",
@@ -256,6 +256,31 @@
      "n_trades": 700
     }
    }
+  },
+  {
+   "file": "intraday_mean_reversion__EURUSD",
+   "study": "intraday_mean_reversion",
+   "instrument": "EURUSD",
+   "timeframe": "5m",
+   "verdict": "REJECT",
+   "selected": "entry_z=2.0,z_window=12,max_hold=6",
+   "n_trials": 12,
+   "dev_sharpe": -12.76089642319,
+   "dev_cagr": -0.8379882948617222,
+   "dev_mdd": -0.9999999999999999,
+   "dev_trades": 309361,
+   "dev_win_rate": 0.055708379530710075,
+   "dev_profit_factor": 0.2689175913413843,
+   "wf_sharpe": -10.10954636810653,
+   "dsr": 0.0,
+   "pbo": 0.44716394716394714,
+   "costs_x2_sharpe": -8.049338948782044,
+   "holdout_sharpe": -36.85569084521233,
+   "holdout_return": -0.9999999980301417,
+   "holdout_trades": 162258,
+   "holdout_win_rate": 0.051270199312206485,
+   "holdout_profit_factor": 0.18498086115342557,
+   "reference": {}
   },
   {
    "file": "intraday_mean_reversion__SPX500",

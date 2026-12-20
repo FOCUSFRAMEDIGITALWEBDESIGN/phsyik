@@ -7,6 +7,7 @@ import type { J } from "../lib/types";
 
 const DOCS = [
   { id: "research_log", label: "Research Log" },
+  { id: "results", label: "Ergebnisse" },
   { id: "literature", label: "Literatur" },
   { id: "methodology", label: "Methodik" },
   { id: "cost_model", label: "Kostenmodell" },

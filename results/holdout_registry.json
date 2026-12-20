@@ -200,27 +200,12 @@
     "note": ""
   },
   "noise_band|DAX40": {
-    "config_hash": "d04e59b2fb03c1a1",
-    "config": {
-      "strategy": "NoiseBand",
-      "params": {
-        "session_open": "09:00",
-        "first_check": "09:30",
-        "last_entry": "17:00",
-        "k": 1.5,
-        "lookback_days": 20,
-        "stop_mode": "vwap",
-        "grid_min": 30
-      },
-      "tf": "1m",
-      "rth_only": true
-    },
-    "first_access": "2026-12-20T12:44:16.768417+00:00",
-    "accesses": [
-      "2026-12-20T12:44:16.768417+00:00"
-    ],
-    "contaminated": false,
-    "note": ""
+    "config_hash": null,
+    "accesses": [],
+    "contaminated": true,
+    "preguard_notes": [
+      "2026-12-20: DAX40 1-minute data contained another index (likely Euro Stoxx 50) from 2020-06-15 to 2023-12-04; the period was removed (RESEARCH_LOG 009). Earlier holdout evaluations used the corrupted data and are void. The new holdout (last 20% of the cleaned trading days) includes 2023-12-04..2025-03-21, real DAX data whose aggregate results were seen in the void evaluation, so it is not a clean final test."
+    ]
   },
   "noise_band|BTCUSD": {
     "config_hash": "b05cfd2560399614",
@@ -344,23 +329,12 @@
     "note": ""
   },
   "atr_candle_breakout|DAX40": {
-    "config_hash": "ee1650b807df61a8",
-    "config": {
-      "strategy": "ATRCandleBreakout",
-      "params": {
-        "impulse": 2.0,
-        "body": 0.75,
-        "chandelier": 2.0
-      },
-      "tf": "1h",
-      "rth_only": false
-    },
-    "first_access": "2026-12-20T12:48:23.924179+00:00",
-    "accesses": [
-      "2026-12-20T12:48:23.924179+00:00"
-    ],
-    "contaminated": false,
-    "note": ""
+    "config_hash": null,
+    "accesses": [],
+    "contaminated": true,
+    "preguard_notes": [
+      "2026-12-20: DAX40 1-minute data contained another index (likely Euro Stoxx 50) from 2020-06-15 to 2023-12-04; the period was removed (RESEARCH_LOG 009). Earlier holdout evaluations used the corrupted data and are void. The new holdout (last 20% of the cleaned trading days) includes 2023-12-04..2025-03-21, real DAX data whose aggregate results were seen in the void evaluation, so it is not a clean final test."
+    ]
   },
   "atr_candle_breakout|EURUSD": {
     "config_hash": "977b74fcf496e3a5",
@@ -477,25 +451,12 @@
     "note": ""
   },
   "opening_range_breakout|DAX40": {
-    "config_hash": "edcb927308149651",
-    "config": {
-      "strategy": "OpeningRangeBreakout",
-      "params": {
-        "session_open": "09:00",
-        "last_entry": "12:00",
-        "or_minutes": 30,
-        "mode": "first_candle",
-        "stop_atr_frac": 0.05
-      },
-      "tf": "1m",
-      "rth_only": true
-    },
-    "first_access": "2026-12-20T12:51:36.031952+00:00",
-    "accesses": [
-      "2026-12-20T12:51:36.031952+00:00"
-    ],
-    "contaminated": false,
-    "note": ""
+    "config_hash": null,
+    "accesses": [],
+    "contaminated": true,
+    "preguard_notes": [
+      "2026-12-20: DAX40 1-minute data contained another index (likely Euro Stoxx 50) from 2020-06-15 to 2023-12-04; the period was removed (RESEARCH_LOG 009). Earlier holdout evaluations used the corrupted data and are void. The new holdout (last 20% of the cleaned trading days) includes 2023-12-04..2025-03-21, real DAX data whose aggregate results were seen in the void evaluation, so it is not a clean final test."
+    ]
   },
   "intraday_mean_reversion|SPX500": {
     "config_hash": "f939f560bfa5008a",
@@ -635,6 +596,184 @@
     "first_access": "2026-12-20T12:57:58.062059+00:00",
     "accesses": [
       "2026-12-20T12:57:58.062059+00:00"
+    ],
+    "contaminated": false,
+    "note": ""
+  },
+  "intraday_mean_reversion|EURUSD": {
+    "config_hash": "f7731f493b7956c4",
+    "config": {
+      "strategy": "IntradayMeanReversion",
+      "params": {
+        "entry_z": 2.0,
+        "z_window": 12,
+        "max_hold": 6
+      },
+      "tf": "5m",
+      "rth_only": false
+    },
+    "first_access": "2026-12-20T13:01:21.637258+00:00",
+    "accesses": [
+      "2026-12-20T13:01:21.637258+00:00"
+    ],
+    "contaminated": false,
+    "note": ""
+  },
+  "intraday_mean_reversion|XAUUSD": {
+    "config_hash": "f7731f493b7956c4",
+    "config": {
+      "strategy": "IntradayMeanReversion",
+      "params": {
+        "entry_z": 2.0,
+        "z_window": 12,
+        "max_hold": 6
+      },
+      "tf": "5m",
+      "rth_only": false
+    },
+    "first_access": "2026-12-20T13:04:22.470423+00:00",
+    "accesses": [
+      "2026-12-20T13:04:22.470423+00:00"
+    ],
+    "contaminated": false,
+    "note": ""
+  },
+  "fix_reversal|XAUUSD": {
+    "config_hash": "58b243135150b3ae",
+    "config": {
+      "strategy": "FixReversal",
+      "params": {
+        "anchor": "gold_am_fix",
+        "pre": 30,
+        "hold": 30,
+        "min_move_sd": 1.5
+      },
+      "tf": "1m",
+      "rth_only": false
+    },
+    "first_access": "2026-12-20T13:06:51.955146+00:00",
+    "accesses": [
+      "2026-12-20T13:06:51.955146+00:00"
+    ],
+    "contaminated": false,
+    "note": ""
+  },
+  "_archived": [
+    {
+      "key": "noise_band|DAX40",
+      "archived": "2026-12-20T13:07:16.259464+00:00",
+      "reason": "DAX40 1-minute data contained another index (likely Euro Stoxx 50) from 2020-06-15 to 2023-12-04; the period was removed (RESEARCH_LOG 009). Earlier holdout evaluations used the corrupted data and are void.",
+      "record": {
+        "config_hash": "d04e59b2fb03c1a1",
+        "config": {
+          "strategy": "NoiseBand",
+          "params": {
+            "session_open": "09:00",
+            "first_check": "09:30",
+            "last_entry": "17:00",
+            "k": 1.5,
+            "lookback_days": 20,
+            "stop_mode": "vwap",
+            "grid_min": 30
+          },
+          "tf": "1m",
+          "rth_only": true
+        },
+        "first_access": "2026-12-20T12:44:16.768417+00:00",
+        "accesses": [
+          "2026-12-20T12:44:16.768417+00:00"
+        ],
+        "contaminated": false,
+        "note": ""
+      }
+    },
+    {
+      "key": "atr_candle_breakout|DAX40",
+      "archived": "2026-12-20T13:07:16.259464+00:00",
+      "reason": "DAX40 1-minute data contained another index (likely Euro Stoxx 50) from 2020-06-15 to 2023-12-04; the period was removed (RESEARCH_LOG 009). Earlier holdout evaluations used the corrupted data and are void.",
+      "record": {
+        "config_hash": "ee1650b807df61a8",
+        "config": {
+          "strategy": "ATRCandleBreakout",
+          "params": {
+            "impulse": 2.0,
+            "body": 0.75,
+            "chandelier": 2.0
+          },
+          "tf": "1h",
+          "rth_only": false
+        },
+        "first_access": "2026-12-20T12:48:23.924179+00:00",
+        "accesses": [
+          "2026-12-20T12:48:23.924179+00:00"
+        ],
+        "contaminated": false,
+        "note": ""
+      }
+    },
+    {
+      "key": "opening_range_breakout|DAX40",
+      "archived": "2026-12-20T13:07:16.259464+00:00",
+      "reason": "DAX40 1-minute data contained another index (likely Euro Stoxx 50) from 2020-06-15 to 2023-12-04; the period was removed (RESEARCH_LOG 009). Earlier holdout evaluations used the corrupted data and are void.",
+      "record": {
+        "config_hash": "edcb927308149651",
+        "config": {
+          "strategy": "OpeningRangeBreakout",
+          "params": {
+            "session_open": "09:00",
+            "last_entry": "12:00",
+            "or_minutes": 30,
+            "mode": "first_candle",
+            "stop_atr_frac": 0.05
+          },
+          "tf": "1m",
+          "rth_only": true
+        },
+        "first_access": "2026-12-20T12:51:36.031952+00:00",
+        "accesses": [
+          "2026-12-20T12:51:36.031952+00:00"
+        ],
+        "contaminated": false,
+        "note": ""
+      }
+    }
+  ],
+  "fix_reversal|EURUSD": {
+    "config_hash": "b853260c6e938088",
+    "config": {
+      "strategy": "FixReversal",
+      "params": {
+        "anchor": "wmr_fx_fix",
+        "pre": 60,
+        "hold": 15,
+        "min_move_sd": 1.5
+      },
+      "tf": "1m",
+      "rth_only": false
+    },
+    "first_access": "2026-12-20T13:10:08.680156+00:00",
+    "accesses": [
+      "2026-12-20T13:10:08.680156+00:00"
+    ],
+    "contaminated": false,
+    "note": ""
+  },
+  "fix_reversal|GBPUSD": {
+    "config_hash": "0d4619ceb452e7e1",
+    "config": {
+      "strategy": "FixReversal",
+      "params": {
+        "anchor": "wmr_fx_fix",
+        "pre": 60,
+        "hold": 60,
+        "min_move_sd": 1.5
+      },
+      "tf": "1m",
+      "rth_only": false
+    },
+    "first_access": "2026-12-20T13:12:58.970336+00:00",
+    "accesses": [
+      "2026-12-20T13:12:58.970336+00:00"
     ],
     "contaminated": false,
     "note": ""

@@ -1,0 +1,3 @@
+2026-12-20 13:01:28,175 INFO quant_engine.backtest.study: study intraday_mean_reversion EURUSD -> REJECT (206s)
+2026-12-20 13:01:28,177 INFO quant_engine.research.runner: DONE intraday_mean_reversion EURUSD REJECT
+[('intraday_mean_reversion', 'EURUSD', 'REJECT', 206)]

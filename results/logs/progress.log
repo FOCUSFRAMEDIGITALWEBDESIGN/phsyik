@@ -3,3 +3,11 @@
 12:54:19 START daily
 12:58:01 END daily rc=0
 12:58:01 START scan_rest
+13:07:41 resume.sh stopped; DAX40 data fix; resume2.sh started
+13:07:41 scan_rest finished (pid 2030)
+13:07:41 START scan_dax
+13:08:21 END scan_dax rc=0
+13:08:21 START seasonality_dax
+13:08:29 END seasonality_dax rc=0
+13:08:29 START analytics_rest
+13:10:50 END analytics_rest rc=0
