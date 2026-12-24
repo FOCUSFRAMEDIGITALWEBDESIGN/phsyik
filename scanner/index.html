@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>CAD-Kamerascanner</title>
+<meta name="claude:search" content="Ein CAD-Scanner für Handys ohne LiDAR. Man fotografiert ein Objekt auf einer Drehscheibe oder ein flaches Teil auf einem A4-Blatt, misst die angezeigten Maße nach und erhält ein maßstäbliches 3D-Modell oder eine Kontur als STL, OBJ, DXF oder SVG. Gelb-weiß-rote Zollstock-Optik. Auch: 3D-Scanner, Photogrammetrie, Konturscanner.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffcb1f">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1b18);--ink:light-dark(#1b1a17,#f6f2ea);--mut:light-dark(#5f5a50,#b9b2a4);--line:light-dark(#d9d4c8,#48433a);--field:light-dark(#f5f2ea,#2a2722);--red:light-dark(#c8201c,#ff7a70);--y:#ffcb1f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,9vw,60px)}h2{font-size:32px}h3{font-size:24px}p{margin:0;max-width:62ch}
+header{background:var(--y);color:#1b1a17;padding:22px max(5vw,16px) 0;overflow:hidden}
+header>div{max-width:1000px;margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 32px;align-items:end}
+header p{margin:12px 0 22px;font-size:18px}header svg{width:100%;max-height:300px;display:block}
+.rule{height:26px;margin:0 calc(-1*max(5vw,16px));background:repeating-linear-gradient(90deg,#1b1a17 0 1.5px,#0000 1.5px 60px) 0 100%/100% 20px no-repeat,repeating-linear-gradient(90deg,#1b1a17 0 1.2px,#0000 1.2px 6px) 0 100%/100% 9px no-repeat}
+main{max-width:1000px;margin:auto;padding:24px max(5vw,16px) 60px}
+section{display:grid;gap:18px}.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:32px}.modes>div{display:grid;gap:12px;align-content:start;border-top:3px solid var(--ink);padding-top:14px}
+button,.btn,select,input{font:600 17px Barlow,system-ui,sans-serif;min-height:48px;border-radius:6px;border:2px solid var(--ink);padding:8px 16px;background:none;color:var(--ink)}
+button,.btn{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.main{background:var(--y);color:#1b1a17;border-color:var(--y)}button:disabled{opacity:.45;cursor:default}
+:focus-visible,.btn:focus-within{outline:3px solid var(--red);outline-offset:2px}
+input[type=number],select{width:100%;background:var(--field);border-color:var(--line)}input[type=range]{width:100%;padding:0;border:0;accent-color:var(--red);min-height:44px}input[type=checkbox]{width:24px;min-height:24px;accent-color:var(--red);flex:none;margin:0}
+label{display:grid;gap:4px;font-weight:600}label.chk{display:flex;gap:10px;align-items:center;min-height:44px}small{font-weight:400;color:var(--mut);font-size:15px;line-height:1.4;display:block}
+.row{display:flex;flex-wrap:wrap;gap:10px}.row>*{flex:1 1 150px}.fit>*{flex:0 1 auto}
+ol{margin:0;padding-left:1.3em;display:grid;gap:8px;max-width:62ch}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px;align-items:start}.stack{display:grid;gap:16px}
+canvas{display:block;max-width:100%}.pic{background:var(--field);border-radius:6px;width:100%;height:auto;max-height:66vh;object-fit:contain}
+.cam{position:relative;background:#111;border-radius:6px;overflow:hidden;height:min(66vh,680px);height:min(66dvh,680px)}.cam video{width:100%;height:100%;object-fit:contain;display:block}.cam svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.big{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:14px;align-items:center;background:#1b1a17e0;color:#fff;border-radius:6px;padding:10px 14px;font-weight:600}.big b{font:700 44px/1 "Barlow Condensed",sans-serif;color:var(--y);min-width:1.2em;text-align:center}
+.strip{display:flex;gap:6px;overflow-x:auto;padding:3px}.strip canvas{width:58px;flex:none;border-radius:4px;cursor:pointer}.strip [aria-pressed=true]{outline:3px solid var(--red)}
+#corn,#view{touch-action:none;cursor:grab;width:100%;border-radius:6px}#corn{width:auto;margin:auto;max-height:68vh}#view{height:min(56vh,520px);background:var(--field)}
+dl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0}dt{color:var(--mut);font-size:15px}dd{margin:0;white-space:nowrap;font:700 clamp(21px,6vw,30px)/1.1 "Barlow Condensed",sans-serif}
+.msg{border:2px solid var(--red);border-radius:6px;padding:10px 14px;font-weight:500}#prog{height:10px;background:var(--field);border-radius:5px;overflow:hidden}#prog i{display:block;height:100%;width:0;background:var(--red)}
+</style></head><body>
+<header id="hero"><div><div><h1>CAD-Kamerascanner</h1><p>Fotos aufnehmen, die angezeigten Maße nachmessen, maßstäbliches Modell herunterladen. Ganz ohne LiDAR, und alle Bilder bleiben auf deinem Handy.</p></div>
+<svg viewBox="0 0 420 260" role="img" aria-label="Handy steht vor einer Tasse auf einem Drehteller"><path d="M0 214H420V260H0Z" fill="#e6a900"/><path d="M92 100 262 58V206L92 130Z" fill="#fff" opacity=".45"/><ellipse cx="290" cy="216" rx="108" ry="22" fill="#a87600"/><ellipse cx="290" cy="208" rx="108" ry="22" fill="#fff"/><g stroke="#1b1a17" stroke-width="2"><path d="M182 208h12M386 208h12M290 230v-9M213 223l9-5M367 223l-9-5"/></g><path d="M334 98q48-4 46 34t-46 40v-16q28-6 28-26t-28-16Z" fill="#a31713"/><path d="M240 72V194q50 20 100 0V72Z" fill="#d92b25"/><path d="M308 72V203q18-3 32-9V72Z" fill="#a31713"/><ellipse cx="290" cy="72" rx="50" ry="11" fill="#f4e9da"/><ellipse cx="290" cy="74" rx="42" ry="8" fill="#5a1512"/><g transform="translate(52 62)"><path d="M-14 158 62 158 44 130H4Z" fill="#7a5500"/><rect width="50" height="152" rx="8" fill="#1b1a17"/><rect x="5" y="6" width="40" height="140" rx="4" fill="#fff"/><path d="M16 62h18v28q-9 4-18 0Z" fill="#d92b25"/><path d="M25 14V138" stroke="#1b1a17" stroke-dasharray="4 4"/></g><path d="M226 72V194M220 72h12M220 194h12" stroke="#1b1a17" stroke-width="3"/><path d="M330 244q38-4 60-18m-3 12 4-13-13 0" fill="none" stroke="#1b1a17" stroke-width="3"/></svg></div><div class="rule"></div></header>
+<main>
+<p class="msg" id="msg" role="alert" hidden></p>
+<section id="s-home"><div class="modes">
+<div><h2>Körper scannen</h2><p>Handy steht fest, das Objekt dreht sich in Schritten. Ergebnis ist ein 3D-Modell als STL oder OBJ.</p><p><small>Gut für Tassen, Figuren, Griffe, Gehäuse. Mulden, die von keiner Seite im Umriss zu sehen sind, bleiben gefüllt.</small></p><button class="main" data-go="setup">Körper scannen</button><button id="demo3">Beispiel ansehen</button></div>
+<div><h2>Flachteil scannen</h2><p>Ein Foto von oben auf einem A4-Blatt. Ergebnis ist die Kontur als DXF oder SVG, dazu eine STL mit Dicke.</p><p><small>Gut für Bleche, Dichtungen, Halterungen, Schablonen. Löcher werden erkannt.</small></p><button class="main" data-go="flat">Flachteil scannen</button><button id="demo2">Beispiel ansehen</button></div></div></section>
+
+<section id="s-setup" hidden><h2>Aufbau für den Drehscan</h2><div class="two"><ol><li>Objekt auf eine drehbare Unterlage stellen, möglichst mittig: Drehteller oder ein rund ausgeschnittenes Blatt Papier.</li><li>Handy hochkant und senkrecht fest anlehnen, Kamera etwa auf halber Höhe des Objekts.</li><li>Abstand etwa fünfmal so groß wie das Objekt. Weiter weg wird genauer.</li><li>Einfarbiger Hintergrund, der sich deutlich vom Objekt abhebt. Gleichmäßiges Licht, kein Blitz.</li><li>Den Abstand von der Kamera bis zur Mitte des Drehtellers messen und merken.</li></ol>
+<div class="stack"><label>Fotos pro Umdrehung<select id="num"><option value="12">12 (alle 30°, schnell)</option><option value="16" selected>16 (alle 22,5°)</option><option value="24">24 (alle 15°, feiner)</option></select></label><label>Pause zwischen den Fotos<select id="gap"><option value="4">4 Sekunden</option><option value="6" selected>6 Sekunden</option><option value="10">10 Sekunden</option><option value="0">Ich löse selbst aus</option></select></label><button id="disc">Winkelscheibe speichern (SVG)</button><button class="main" id="camOn">Kamera starten</button><label class="btn" for="files3">Fotos aus der Galerie nehmen</label><input type="file" id="files3" accept="image/*" multiple hidden><small>Galerie: zuerst das Foto ohne Objekt, dann eine volle Drehung in gleichen Schritten. Sortiert wird nach Dateiname.</small></div></div><div class="row fit"><button data-go="home">Zurück</button></div></section>
+
+<section id="s-cam" hidden><h2 id="camT">Foto ohne Objekt</h2><div class="cam"><video id="vid" playsinline muted autoplay></video><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M50 0V100M0 50H100" stroke="#ffcb1f" stroke-width="1.5" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/></svg><div class="big"><b id="cnt">0</b><span id="camS" aria-live="polite"></span></div></div><div class="row"><button class="main" id="shoot">Aufnehmen</button><button id="undo">Letztes löschen</button><button id="camOff">Abbrechen</button></div></section>
+
+<section id="s-mask" hidden><h2>Ist das Objekt sauber rot?</h2><p>Stelle den Regler so ein, dass genau das Objekt eingefärbt ist, und prüfe ein paar Fotos.</p><div class="two"><canvas id="mcv" class="pic"></canvas><div class="stack"><div class="strip" id="strip"></div><label>Empfindlichkeit<input type="range" id="thr" min="6" max="120" value="38"><small>Links: mehr wird erkannt. Rechts: weniger.</small></label><label>Unterkante des Objekts<input type="range" id="floor" min="50" max="100" step=".25" value="100"><small>Linie bis zum Fuß des Objekts hochziehen, wenn Tisch oder Schatten mit rot sind.</small></label><label class="chk"><input type="checkbox" id="shad" checked>Schatten ignorieren</label><button class="main" id="maskOk">Weiter zu den Maßen</button><button data-go="setup">Neu aufnehmen</button></div></div></section>
+
+<section id="s-dims" hidden><h2>Miss diese Maße nach</h2><p>Höhe und Abstand braucht die App. Breite und Tiefe schätzt sie aus den Fotos, gemessen wird es deutlich genauer.</p><div class="two"><div class="row"><canvas id="d0" class="pic"></canvas><canvas id="d1" class="pic"></canvas></div><div class="stack">
+<label>H: Höhe in mm<input type="number" id="H" min="1" step="0.1" inputmode="decimal"><small>Vom Tisch bis zum höchsten Punkt</small></label><label>D: Abstand Kamera bis Drehmitte in mm<input type="number" id="D" min="1" step="1" inputmode="decimal"></label><label>B: Breite in mm<input type="number" id="B" min="1" step="0.1" inputmode="decimal"><small>Größte Breite in der Stellung von Foto 1</small></label><label>T: Tiefe in mm<input type="number" id="T" min="1" step="0.1" inputmode="decimal"><small>Größte Breite nach einer Vierteldrehung</small></label><p class="msg" id="warn" hidden></p>
+<label>Drehrichtung von oben gesehen<select id="dir"><option value="ccw">Gegen den Uhrzeigersinn</option><option value="cw">Im Uhrzeigersinn</option></select><small>Falsch gewählt wird das Modell spiegelverkehrt.</small></label><label>Feinheit<select id="res"><option value="80">Schnell</option><option value="120" selected>Normal</option><option value="170">Fein</option></select></label><button class="main" id="calc">Modell berechnen</button><div id="prog" hidden><i></i></div><button data-go="mask">Zurück</button></div></div></section>
+
+<section id="s-flat" hidden><h2>Flachteil aufnehmen</h2><div class="two"><ol><li>Weißes A4-Blatt auf einen dunkleren Tisch legen, das Teil komplett auf das Blatt.</li><li>Möglichst gerade von oben und aus etwa 60 cm fotografieren. Alle vier Blattecken müssen zu sehen sein.</li><li>Helle Teile auf farbiges Papier legen, glänzende ohne direktes Licht.</li></ol><div class="stack"><label>Unterlage<select id="ref"><option value="297x210">A4 (297 × 210 mm)</option><option value="420x297">A3 (420 × 297 mm)</option><option value="own">Eigenes Rechteck</option></select></label><div class="row" id="own" hidden><label>Lange Seite in mm<input type="number" id="rw" value="600" min="20" inputmode="decimal"></label><label>Kurze Seite in mm<input type="number" id="rh" value="400" min="20" inputmode="decimal"></label></div><label class="btn main" for="snap">Foto aufnehmen</label><input type="file" id="snap" accept="image/*" capture="environment" hidden><label class="btn" for="gal">Aus der Galerie</label><input type="file" id="gal" accept="image/*" hidden><button data-go="home">Zurück</button></div></div></section>
+
+<section id="s-corn" hidden><h2>Ecken der Unterlage prüfen</h2><p>Zieh die vier Punkte genau auf die Blattecken. Die Lupe hilft dabei.</p><canvas id="corn"></canvas><div class="row"><button class="main" id="cornOk">Kontur suchen</button><button data-go="flat">Neues Foto</button></div></section>
+
+<section id="s-cont" hidden><h2>Kontur prüfen und nachmessen</h2><div class="two"><canvas id="ccv" class="pic"></canvas><div class="stack"><label>Empfindlichkeit<input type="range" id="fthr" min="8" max="160" value="50"></label><label>Glättung<input type="range" id="tol" min="0.1" max="3" step="0.1" value="0.5"><small id="tolS"></small></label><div class="row"><label>L: Länge in mm<input type="number" id="fl" min="1" step="0.1" inputmode="decimal"><small id="flS"></small></label><label>W: Breite in mm<input type="number" id="fw" min="1" step="0.1" inputmode="decimal"><small id="fwS"></small></label></div><label>Dicke in mm<input type="number" id="ft" min="0.1" step="0.1" value="3" inputmode="decimal"></label><p class="msg" id="fwarn" hidden></p><button class="main" id="flatOk">Modell erstellen</button><button data-go="corn">Zurück</button></div></div></section>
+
+<section id="s-res" hidden><h2>Dein Modell</h2><canvas id="view" aria-label="3D-Ansicht, mit dem Finger drehen, mit zwei Fingern zoomen"></canvas><dl id="out"></dl><p id="note"></p><div class="row" id="dl"></div><p id="dlS" role="status"></p><div class="row fit"><button id="resBack">Maße ändern</button><button data-go="home">Neuer Scan</button></div></section>
+</main>
+<script src="three.min.js"></script><script src="core.js"></script>
+<script>{
+const $ = i => document.getElementById(i), fmt = (v, d = 1) => v.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
+const num = i => { const v = parseFloat($(i).value); return v > 0 ? v : 0; };
+const store = { get(k) { try { return localStorage.getItem('scan-' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('scan-' + k, v); } catch {} } };
+const say = (t, el = 'msg') => { $(el).textContent = t || ''; $(el).hidden = !t; if (t && el === 'msg') $(el).scrollIntoView({ block: 'nearest' }); };
+let S = { bg: null, frames: [], w: 0, h: 0, diffs: [], masks: [], cur: 0, demo: false }, F = {}, model = null, back = 'dims', stream = null;
+const go = n => { say(''); for (const s of document.querySelectorAll('main>section')) s.hidden = s.id !== 's-' + n; $('hero').hidden = n !== 'home'; if (n !== 'cam') stopCam(); if (n === 'corn') drawCorn(); scrollTo(0, 0); };
+document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
+for (const i of ['num', 'gap', 'dir', 'res', 'ref', 'rw', 'rh', 'D', 'ft', 'tol']) { const v = store.get(i); if (v) $(i).value = v; $(i).addEventListener('change', () => S.demo || F.demo || store.set(i, $(i).value)); }
+const ownRef = () => $('own').hidden = $('ref').value !== 'own'; $('ref').addEventListener('change', ownRef); ownRef();
+const cv = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+const shot = (src, W, H, max) => { const k = Math.min(1, max / Math.max(W, H)), c = cv(Math.round(W * k), Math.round(H * k)), x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, c.width, c.height); return x.getImageData(0, 0, c.width, c.height); };
+const load = async f => { const u = URL.createObjectURL(f), i = new Image(); i.src = u; try { await i.decode(); return i; } finally { setTimeout(() => URL.revokeObjectURL(u), 1000); } };
+const put = (c, im) => { c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.putImageData(im, 0, 0); return x; };
+
+// --- Kamera ---
+let timer = 0, lock = null, ac = null;
+const beep = (f, d = .09) => { try { ac = ac || new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.value = .15; o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + d); } catch {} };
+function stopCam() { clearTimeout(timer); timer = 0; if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; if (lock) lock.release().catch(() => {}); lock = null; }
+async function startCam() {
+  S = { bg: null, frames: [], diffs: [], masks: [], cur: 0, n: +$('num').value }; say('');
+  try { ac = ac || new AudioContext(); ac.resume(); } catch {}
+  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } } }); }
+  catch (e) { say(e && e.name === 'NotFoundError' ? 'Keine Kamera gefunden. Du kannst Fotos aus der Galerie nehmen.' : 'Die Kamera ist hier nicht freigegeben. Öffne die Seite in Chrome und erlaube die Kamera, oder nimm Fotos aus der Galerie.'); return; }
+  go('cam'); $('vid').srcObject = stream; try { lock = await navigator.wakeLock.request('screen'); } catch {} camUi();
+}
+function camUi() {
+  const k = S.frames.length, n = S.n, a = fmt(360 / n * k, 360 / n % 1 ? 1 : 0) + '°', auto = +$('gap').value;
+  $('camT').textContent = !S.bg ? 'Foto ohne Objekt' : `Foto ${k + 1} von ${n}`; $('cnt').textContent = !S.bg ? '0' : k + 1;
+  $('camS').textContent = timer ? '' : !S.bg ? 'Drehteller leer lassen, Handy ab jetzt nicht mehr bewegen.' : !k ? 'Objekt mittig aufstellen. Diese Stellung ist 0°.' : `Gegen den Uhrzeigersinn auf ${a} drehen.`;
+  $('shoot').textContent = timer ? 'Pause' : !S.bg ? 'Leeres Foto aufnehmen' : auto ? (k ? 'Serie fortsetzen' : 'Serie starten') : 'Foto aufnehmen'; $('undo').disabled = !S.bg || !!timer;
+}
+async function freeze() { // Automatik nach dem Leerfoto festhalten, soweit das Handy es zulässt
+  const t = stream.getVideoTracks()[0], c = t.getCapabilities ? t.getCapabilities() : {}, a = {}; for (const m of ['exposureMode', 'whiteBalanceMode']) if ((c[m] || []).includes('manual')) a[m] = 'manual';
+  try { if (Object.keys(a).length) await t.applyConstraints({ advanced: [a] }); } catch {}
+}
+function take() {
+  const v = $('vid'); if (!v.videoWidth) return; const im = shot(v, v.videoWidth, v.videoHeight, 640); beep(1200, .16);
+  if (!S.bg) { S.bg = im; S.w = im.width; S.h = im.height; timer = 0; freeze(); return camUi(); }
+  if (im.width !== S.w || im.height !== S.h) { timer = 0; S.bg = null; S.frames = []; camUi(); return say('Das Handy wurde gedreht. Bitte mit dem leeren Foto neu anfangen.'); }
+  S.frames.push(im); timer = 0; if (S.frames.length >= S.n) return toMask(); if (+$('gap').value) count(+$('gap').value); else camUi();
+}
+function count(s) { timer = setTimeout(() => { if (s > 1) { if (s <= 4) beep(600); count(s - 1); } else take(); }, 1000); const k = S.frames.length; camUi(); $('cnt').textContent = s; $('camS').textContent = !S.bg ? 'Gleich kommt das leere Foto.' : k ? `Jetzt auf ${fmt(360 / S.n * k, 360 / S.n % 1 ? 1 : 0)}° drehen und Hand weg (Foto ${k + 1} von ${S.n}).` : 'Hand weg, Foto 1 kommt.'; }
+$('camOn').onclick = startCam; $('camOff').onclick = () => go('setup');
+$('shoot').onclick = () => { if (timer) { clearTimeout(timer); timer = 0; return camUi(); } count(!S.bg || !+$('gap').value ? 2 : S.frames.length ? +$('gap').value : 4); };
+$('undo').onclick = () => { if (S.frames.length) S.frames.pop(); else S.bg = null; camUi(); };
+$('files3').onchange = async e => {
+  const f = [...e.target.files].sort((a, b) => a.name.localeCompare(b.name, 'de', { numeric: true })); e.target.value = ''; if (f.length < 9) return say('Bitte mindestens 9 Fotos wählen: eins ohne Objekt und acht rundherum.');
+  try { const im = []; for (const x of f) { const i = await load(x); im.push(shot(i, i.naturalWidth, i.naturalHeight, 640)); } if (im.some(i => i.width !== im[0].width || i.height !== im[0].height)) return say('Die Fotos haben verschiedene Formate. Bitte alle in gleicher Ausrichtung aufnehmen.');
+    S = { bg: im[0], frames: im.slice(1), w: im[0].width, h: im[0].height, diffs: [], masks: [], cur: 0 }; toMask(); } catch { say('Ein Foto ließ sich nicht lesen. Bitte JPG verwenden.'); }
+};
+
+// --- Freistellen ---
+const makeDiffs = () => S.diffs = S.frames.map(f => Core.diff(f.data, S.bg.data, S.w, S.h, $('shad').checked));
+const makeMask = i => S.masks[i] = Core.mask(S.diffs[i], S.w, S.h, +$('thr').value, S.h * $('floor').value / 100);
+function toMask() {
+  makeDiffs(); S.cur = 0; go('mask'); $('strip').replaceChildren(...S.frames.map((_, i) => { const b = cv(S.w >> 2, S.h >> 2); b.tabIndex = 0; b.setAttribute('role', 'button'); b.setAttribute('aria-label', 'Foto ' + (i + 1)); b.onclick = () => { S.cur = i; drawMask(); }; b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); b.onclick(); } }; return b; })); allMasks();
+}
+function tint(i) { const im = new ImageData(new Uint8ClampedArray(S.frames[i].data), S.w, S.h), m = S.masks[i]; if (m) for (let k = 0; k < m.length; k++) if (m[k]) { im.data[k * 4] = im.data[k * 4] * .4 + 150; im.data[k * 4 + 1] *= .4; im.data[k * 4 + 2] *= .4; } return im; }
+function drawMask() { const x = put($('mcv'), tint(S.cur)), y = S.h * $('floor').value / 100; x.strokeStyle = '#ffcb1f'; x.lineWidth = 2; x.beginPath(); x.moveTo(0, y - 1); x.lineTo(S.w, y - 1); x.stroke(); [...$('strip').children].forEach((b, i) => b.setAttribute('aria-pressed', i === S.cur)); }
+function allMasks() { S.frames.forEach((_, i) => { makeMask(i); const t = cv(1, 1); put(t, tint(i)); const c = $('strip').children[i]; c.getContext('2d').drawImage(t, 0, 0, c.width, c.height); }); drawMask(); }
+for (const i of ['thr', 'floor']) { $(i).oninput = () => { makeMask(S.cur); drawMask(); }; $(i).onchange = allMasks; }
+$('shad').onchange = () => { makeDiffs(); allMasks(); };
+$('maskOk').onclick = () => {
+  const bad = S.masks.findIndex(m => !m); if (bad >= 0) { S.cur = bad; drawMask(); return say(`In Foto ${bad + 1} wurde kein Objekt erkannt. Regler weiter nach links stellen.`); }
+  const cut = S.masks.findIndex(m => { const b = Core.bbox(m, S.w, S.h); return b.x0 < 1 || b.y0 < 1 || b.x1 >= S.w; }); if (cut >= 0) { S.cur = cut; drawMask(); return say(`In Foto ${cut + 1} berührt die rote Fläche den Bildrand. Empfindlichkeit anpassen oder mit mehr Abstand neu aufnehmen.`); }
+  toDims();
+};
+
+// --- Maße ---
+function arrow(x, a, b, t, k) { x.strokeStyle = x.fillStyle = '#ffcb1f'; x.lineWidth = 3 * k; const v = a[0] === b[0], q = 9 * k; x.beginPath(); x.moveTo(...a); x.lineTo(...b); for (const p of [a, b]) { x.moveTo(p[0] - (v ? q : 0), p[1] - (v ? 0 : q)); x.lineTo(p[0] + (v ? q : 0), p[1] + (v ? 0 : q)); } x.stroke();
+  const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; x.beginPath(); x.arc(...m, 17 * k, 0, 7); x.fill(); x.fillStyle = '#1b1a17'; x.font = `700 ${24 * k}px "Barlow Condensed",sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, ...m); }
+function toDims() {
+  go('dims'); const q = Math.round(S.frames.length / 4), k = S.w / 360;
+  S.b = [0, q].map(i => Core.bbox(S.masks[i], S.w, S.h));
+  [0, q].forEach((i, j) => { const x = put($('d' + j), S.frames[i]), b = S.b[j], y = Math.min(S.h - 20 * k, b.y1 + 26 * k); arrow(x, [b.x0, y], [b.x1, y], j ? 'T' : 'B', k); if (!j) { const X = Math.max(20 * k, b.x0 - 28 * k); arrow(x, [X, b.y0], [X, b.y1], 'H', k); } }); guess();
+}
+function guess() {
+  const H = num('H'), D = num('D'), h = Math.max(...S.b.map(b => b.y1 - b.y0)), e = S.b.map(b => H ? (b.x1 - b.x0) * H / h : 0);
+  ['B', 'T'].forEach((i, j) => $(i).placeholder = e[j] ? 'geschätzt ' + fmt(e[j], 0) : ''); const w = [];
+  ['B', 'T'].forEach((i, j) => { const v = num(i); if (v && e[j] && Math.abs(v / e[j] - 1) > .15) w.push(`${i} = ${fmt(v)} mm passt nicht zu den Fotos (geschätzt ${fmt(e[j], 0)} mm). Bitte ${i} und H prüfen.`); });
+  if (H && D && D < 2.5 * Math.max(H, ...e)) w.push('Der Abstand ist sehr klein. Zu nah aufgenommen wird das Modell ungenau.'); say(w.join(' '), 'warn'); return e;
+}
+for (const i of ['H', 'D', 'B', 'T']) $(i).addEventListener('input', guess);
+$('calc').onclick = async () => {
+  const H = num('H'), D = num('D'), e = guess(), B = num('B') || e[0], T = num('T') || e[1]; if (!H || !D) return say('Bitte Höhe und Abstand eintragen.'); if (D <= Math.max(B, T) * .8) return say('Der Abstand ist kleiner als das Objekt. Bitte in Millimetern eintragen.');
+  say(''); $('calc').disabled = true; $('prog').hidden = false; const bar = $('prog').firstChild; bar.style.width = '3%'; await new Promise(r => setTimeout(r, 30));
+  try { const r = await Core.spin({ masks: S.masks, w: S.w, h: S.h, H, B, T, D, N: +$('res').value, mirror: $('dir').value === 'cw' }, p => bar.style.width = p * 100 + '%');
+    const off = Math.max(...[[r.raw.B, B], [r.raw.H, H], [r.raw.T, T]].map(([a, b]) => Math.abs(a / b - 1))); const est = [!num('B') && 'Breite', !num('T') && 'Tiefe'].filter(Boolean);
+    back = 'dims'; show(r, { Breite: B, Tiefe: T, Höhe: H }, (off < .03 ? 'Fotos und Maße passen gut zusammen.' : `Fotos und Maße weichen bis zu ${fmt(off * 100, 0)} % voneinander ab. Das Modell wurde auf deine Maße gezogen, Zwischenmaße lieber nachmessen.`) + (est.length ? ` ${est.join(' und ')} geschätzt, nicht gemessen.` : ''), null);
+  } catch (x) { console.error(x); say('Aus diesen Umrissen ließ sich kein Körper bilden. Prüfe die roten Flächen und den Abstand.'); }
+  $('calc').disabled = false; $('prog').hidden = true;
+};
+
+// --- Flachteil ---
+async function flatFile(e) { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const i = await load(f); F = { im: shot(i, i.naturalWidth, i.naturalHeight, 2000) }; startCorn(); } catch { say('Das Foto ließ sich nicht lesen. Bitte JPG verwenden.'); } }
+$('snap').onchange = $('gal').onchange = flatFile;
+function startCorn() { // Blatt grob suchen: größte helle Fläche, davon die Extrempunkte
+  const c = cv(1, 1); put(c, F.im); F.c = c; const s = shot(c, c.width, c.height, 320), { width: w, height: h } = s, d = new Float32Array(w * h); for (let i = 0; i < d.length; i++) d[i] = Math.min(s.data[i * 4], s.data[i * 4 + 1], s.data[i * 4 + 2]);
+  const m = Core.mask(d, w, h, Math.max(60, Core.otsu(d))), k = F.im.width / w; let q = [[.15, .15], [.85, .15], [.85, .85], [.15, .85]].map(p => [p[0] * F.im.width, p[1] * F.im.height]);
+  if (m) { const z = [1e9, -1e9, -1e9, 1e9], r = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (m[y * w + x]) { const a = x + y, b = x - y; if (a < z[0]) { z[0] = a; r[0] = [x, y]; } if (b > z[1]) { z[1] = b; r[1] = [x + 1, y]; } if (a > z[2]) { z[2] = a; r[2] = [x + 1, y + 1]; } if (b < z[3]) { z[3] = b; r[3] = [x, y + 1]; } } if (Math.abs(Core.area(r)) > w * h * .08) q = r.map(p => [p[0] * k, p[1] * k]); }
+  F.q = q; go('corn');
+}
+let drag = -1;
+function drawCorn() {
+  if (!F.c) return; const c = $('corn'), x = (c.width = F.im.width, c.height = F.im.height, c.getContext('2d')), k = F.im.width / (c.clientWidth || 360); x.drawImage(F.c, 0, 0); x.lineWidth = 2.5 * k; x.strokeStyle = '#d92b25'; x.beginPath(); F.q.forEach(p => x.lineTo(...p)); x.closePath(); x.stroke();
+  F.q.forEach((p, i) => { x.beginPath(); x.arc(...p, 13 * k, 0, 7); x.fillStyle = i === drag ? '#0000' : '#ffcb1f99'; x.fill(); x.stroke(); });
+  if (drag >= 0) { const p = F.q[drag], r = 58 * k, L = [p[0] < c.width / 2 ? c.width - r - 8 * k : r + 8 * k, r + 8 * k], z = 3.2; x.save(); x.beginPath(); x.arc(...L, r, 0, 7); x.clip(); x.fillStyle = '#111'; x.fillRect(L[0] - r, L[1] - r, 2 * r, 2 * r); x.drawImage(F.c, L[0] - p[0] * z, L[1] - p[1] * z, c.width * z, c.height * z); x.restore(); x.beginPath(); x.arc(...L, r, 0, 7); x.moveTo(L[0] - 14 * k, L[1]); x.lineTo(L[0] + 14 * k, L[1]); x.moveTo(L[0], L[1] - 14 * k); x.lineTo(L[0], L[1] + 14 * k); x.stroke(); }
+}
+{ const c = $('corn'), at = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; }; let o = [0, 0];
+  c.onpointerdown = e => { const p = at(e); let b = 1e9; F.q.forEach((q, i) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < b) { b = d; drag = i; } }); o = [F.q[drag][0] - p[0], F.q[drag][1] - p[1]]; c.setPointerCapture(e.pointerId); drawCorn(); };
+  c.onpointermove = e => { if (drag < 0) return; const p = at(e); F.q[drag] = [Math.min(c.width, Math.max(0, p[0] + o[0])), Math.min(c.height, Math.max(0, p[1] + o[1]))]; drawCorn(); };
+  c.onpointerup = c.onpointercancel = () => { drag = -1; drawCorn(); }; }
+$('cornOk').onclick = () => {
+  let [a, b] = $('ref').value === 'own' ? [num('rw'), num('rh')] : $('ref').value.split('x').map(Number); if (!a || !b) return say('Bitte die Maße deines Rechtecks eintragen.'); if (a < b) [a, b] = [b, a];
+  const q = F.q, l = (i, j) => Math.hypot(q[i][0] - q[j][0], q[i][1] - q[j][1]); if (l(0, 1) + l(2, 3) < l(1, 2) + l(3, 0)) [a, b] = [b, a];
+  const k = 1100 / Math.max(a, b), w = Math.round(a * k), h = Math.round(b * k), px = Core.rectify(F.im.data, F.im.width, F.im.height, q, w, h); if (!px) return say('Die vier Punkte bilden kein Viereck.');
+  F.r = new ImageData(px, w, h); F.mm = 1 / k; F.d = Core.flatDiff(px, w, h); $('fthr').value = Core.otsu(F.d); if (!F.demo) $('fl').value = $('fw').value = ''; go('cont'); contour();
+};
+function contour() {
+  const { width: w, height: h } = F.r, m = Core.mask(F.d, w, h, +$('fthr').value, h, .0015); F.raw = m ? Core.contours(m, w, h) : null; draw2();
+}
+function draw2() {
+  const x = put($('ccv'), F.r); $('tolS').textContent = `Abweichung bis ${fmt(+$('tol').value)} mm`; if (!F.raw || !F.raw.length) { F.p = null; return say('Kein Teil erkannt. Empfindlichkeit nach links stellen.', 'fwarn'); }
+  const p = F.p = Core.part(F.raw, F.mm, +$('tol').value), L = num('fl'), W = num('fw'), w = []; F.p2 = Core.part(F.raw, F.mm, +$('tol').value, L ? L / p.rawW : W ? W / p.rawH : 1, W ? W / p.rawH : L ? L / p.rawW : 1);
+  const k = F.r.width / 420; x.lineWidth = 2.2 * k; x.strokeStyle = '#d92b25'; for (const l of p.loops) { x.beginPath(); l.pts.forEach(q => x.lineTo(...p.inv(...q))); x.closePath(); x.stroke(); }
+  const line = (a, b, t) => { x.strokeStyle = '#1b1a17'; x.lineWidth = 2 * k; x.setLineDash([6 * k, 4 * k]); x.beginPath(); x.moveTo(...a); x.lineTo(...b); x.stroke(); x.setLineDash([]); const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; x.fillStyle = '#ffcb1f'; x.beginPath(); x.arc(...m, 13 * k, 0, 7); x.fill(); x.fillStyle = '#1b1a17'; x.font = `700 ${19 * k}px "Barlow Condensed",sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, ...m); };
+  const o = 16 * k * F.mm; line(p.inv(0, -o), p.inv(p.rawW, -o), 'L'); line(p.inv(-o, 0), p.inv(-o, p.rawH), 'W');
+  $('flS').textContent = `aus dem Foto ${fmt(p.rawW)}`; $('fwS').textContent = `aus dem Foto ${fmt(p.rawH)}`;
+  for (const [n, a, b] of [['L', L, p.rawW], ['W', W, p.rawH]]) if (a && Math.abs(a / b - 1) > .06) w.push(`${n} weicht um ${fmt(Math.abs(a / b - 1) * 100, 0)} % vom Foto ab. Blattecken und Maß prüfen.`); say(w.join(' '), 'fwarn');
+}
+$('fthr').oninput = contour; for (const i of ['tol', 'fl', 'fw']) $(i).addEventListener('input', draw2);
+$('flatOk').onclick = () => {
+  if (!F.p) return say('Es wurde noch keine Kontur erkannt.'); const t = num('ft'); if (!t) return say('Bitte die Dicke eintragen.'); const m = Core.extrude(F.p2.loops, t, (a, b) => { const v = l => l.map(p => new THREE.Vector2(p.x, p.y)); return THREE.ShapeUtils.triangulateShape(v(a), b.map(v)); }); const n = F.p2.loops.length - 1, me = num('fl') || num('fw'); back = 'cont';
+  const c = F.p2.loops.slice(1).filter(l => l.circle).map(l => 'Ø ' + fmt(l.circle.r * 2)); show(m, { Länge: F.p2.W, Breite: F.p2.H, Dicke: t }, `${n ? n + (n > 1 ? ' Öffnungen' : ' Öffnung') + ' erkannt' + (c.length ? ', davon rund: ' + c.join(', ') + ' mm' : '') + '. ' : ''}${me ? 'Auf dein Kontrollmaß skaliert.' : 'Maßstab nur aus dem Blatt. Mit gemessener Länge wird es genauer.'}`, F.p2);
+};
+
+// --- Ergebnis ---
+let V = null;
+function viewer() {
+  const c = $('view'), r = new THREE.WebGLRenderer({ canvas: c, antialias: true, alpha: true }), sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(35, 1, 1, 1e5), l = new THREE.DirectionalLight(0xffffff, .75); l.position.set(-.6, .9, .7); cam.add(l); sc.add(cam, new THREE.HemisphereLight(0xffffff, 0x9a8c70, .55));
+  const v = { sc, a: .6, b: .4, z: 1, R: 100, draw() { const w = c.clientWidth, h = c.clientHeight; if (!w) return; r.setPixelRatio(Math.min(2, devicePixelRatio)); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); const d = v.R * 3.6 * v.z * Math.max(1, h / w); cam.position.set(d * Math.cos(v.b) * Math.sin(v.a), d * Math.sin(v.b), d * Math.cos(v.b) * Math.cos(v.a)); cam.near = d / 50; cam.far = d * 5; cam.updateProjectionMatrix(); cam.lookAt(0, 0, 0); r.render(sc, cam); } };
+  const P = new Map(); let g = 0; c.onpointerdown = e => { c.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]); g = 0; };
+  c.onpointermove = e => { const o = P.get(e.pointerId); if (!o) return; P.set(e.pointerId, [e.clientX, e.clientY]); if (P.size === 1) { v.a -= (e.clientX - o[0]) * .01; v.b = Math.min(1.5, Math.max(-1.5, v.b + (e.clientY - o[1]) * .01)); } else { const [p, q] = [...P.values()], d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (g) v.z = Math.min(4, Math.max(.25, v.z * g / d)); g = d; } v.draw(); };
+  c.onpointerup = c.onpointercancel = e => { P.delete(e.pointerId); g = 0; }; c.addEventListener('wheel', e => { e.preventDefault(); v.z = Math.min(4, Math.max(.25, v.z * Math.exp(e.deltaY * .001))); v.draw(); }, { passive: false }); const ro = new ResizeObserver(() => v.draw()); ro.observe(c); return v;
+}
+function show(m, dims, note, part) {
+  model = { m, part }; go('res'); $('out').innerHTML = Object.entries(dims).map(([k, v]) => `<div><dt>${k}</dt><dd>${fmt(v)} mm</dd></div>`).join(''); $('note').textContent = note; $('dlS').textContent = '';
+  $('dl').innerHTML = (part ? ['dxf', 'svg', 'stl'] : ['stl', 'obj']).map((k, i) => `<button data-f="${k}"${i ? '' : ' class="main"'}>${k.toUpperCase()} speichern</button>`).join('');
+  try { V = V || viewer(); } catch { $('note').textContent += ' Die 3D-Vorschau läuft in diesem Browser nicht, der Export schon.'; return; }
+  if (V.o) { V.sc.remove(V.o); V.o.geometry.dispose(); } let g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(m.pos.slice(), 3)); g.setIndex(new THREE.BufferAttribute(m.idx, 1)); if (part) g = g.toNonIndexed(); g.computeVertexNormals(); g.computeBoundingSphere(); V.R = g.boundingSphere.radius; g.center(); V.o = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xffcb1f, roughness: .65 })); V.sc.add(V.o); V.a = part ? .3 : .6; V.b = part ? 1 : .4; V.z = 1; V.draw();
+}
+const dlp = window.claude && claude.use ? claude.use('downloads').catch(() => null) : null;
+async function save(name, data, type) {
+  const st = t => $('s-res').hidden ? say(t) : $('dlS').textContent = t;
+  if (dlp) { const d = await Promise.race([dlp, new Promise(r => setTimeout(r, 6000, null))]); if (!d) return st('Speichern geht in dieser Ansicht nicht. Öffne die Seite in Chrome.'); const n = /\.(dxf|obj)$/.test(name) ? name + '.txt' : name; try { await d.save({ filename: n, data }); st(n !== name ? `Gespeichert als ${n}. Bitte das .txt am Ende des Namens entfernen.` : `${n} gespeichert.`); } catch (e) { st(e && e.code === 'declined' ? 'Nicht gespeichert.' : 'Speichern hat hier nicht geklappt. Öffne die Seite in Chrome.'); } return; }
+  const u = URL.createObjectURL(new Blob([data], { type })), a = Object.assign(document.createElement('a'), { href: u, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); st(`${name} wird heruntergeladen.`);
+}
+$('dl').onclick = e => { const k = e.target.dataset.f; if (!k) return; const { m, part } = model; save('scan.' + k, k === 'stl' ? Core.stl(m) : k === 'obj' ? Core.obj(m) : Core[k](part), { stl: 'model/stl', obj: 'text/plain', dxf: 'application/dxf', svg: 'image/svg+xml' }[k]); };
+$('resBack').onclick = () => go(back);
+$('disc').onclick = () => { const n = +$('num').value, p = (r, a) => [105 + r * Math.sin(a), 105 + r * Math.cos(a)].map(v => v.toFixed(2)); let s = '<circle cx="105" cy="105" r="95"/><path d="M100 105h10M105 100v10"/>', t = ''; for (let i = 0; i < n; i++) { const a = -2 * Math.PI * i / n; s += `<path d="M${p(95, a)}L${p(88, a)}"/>`; const q = p(83, a); t += `<text x="${q[0]}" y="${q[1]}" dy="1.5">${i + 1}</text>`; } save('winkelscheibe.svg', `<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="210mm" viewBox="0 0 210 210"><g fill="none" stroke="#999" stroke-width=".3">${s}</g><g font-family="sans-serif" font-size="5" text-anchor="middle" fill="#999">${t}</g></svg>`, 'image/svg+xml'); };
+
+// --- Beispiele: gerenderte Fotos laufen durch genau denselben Weg wie echte ---
+function stage(w, h, fov) { const r = new THREE.WebGLRenderer({ canvas: cv(w, h), antialias: true, preserveDrawingBuffer: true }), s = new THREE.Scene(), c = new THREE.PerspectiveCamera(fov, w / h, 10, 5000); r.setSize(w, h, false); s.background = new THREE.Color(0xcfd6d8); s.add(new THREE.HemisphereLight(0xffffff, 0x998877, .8)); const l = new THREE.DirectionalLight(0xffffff, .5); l.position.set(-1, 2, 2); s.add(l); return { r, s, c, end() { r.dispose(); r.forceContextLoss(); } }; }
+$('demo3').onclick = () => { try {
+  const { r, s, c, end } = stage(360, 640, 50), t = new THREE.Mesh(new THREE.CylinderGeometry(150, 150, 4, 64), new THREE.MeshLambertMaterial({ color: 0xeeeeee })); t.position.y = -2; s.add(t); c.position.set(0, 47, 480); c.lookAt(0, 47, 0); const px = () => { r.render(s, c); return shot(r.domElement, 360, 640, 640); };
+  S = { bg: px(), frames: [], w: 360, h: 640, diffs: [], masks: [], cur: 0, demo: true }; const g = new THREE.Group(), mt = new THREE.MeshLambertMaterial({ color: 0xb3261e }), b = new THREE.Mesh(new THREE.CylinderGeometry(41, 38, 95, 64), mt), k = new THREE.Mesh(new THREE.TorusGeometry(25, 6, 16, 48), mt); b.position.y = 47.5; k.position.set(42, 50, 0); g.add(b, k); s.add(g);
+  for (let i = 0; i < 16; i++) { g.rotation.y = i * Math.PI / 8; S.frames.push(px()); } end(); $('thr').value = 38; $('floor').value = 100; $('shad').checked = true; $('H').value = 95; $('D').value = 480; $('B').value = 114; $('T').value = 82; $('dir').value = 'ccw'; toMask();
+} catch (e) { console.error(e); say('Das Beispiel braucht WebGL. Dein Browser stellt es gerade nicht bereit.'); } };
+$('demo2').onclick = () => { try {
+  const { r, s, c, end } = stage(1200, 1600, 40); s.background = new THREE.Color(0x6b4a32); const p = new THREE.Mesh(new THREE.PlaneGeometry(210, 297), new THREE.MeshBasicMaterial({ color: 0xf4f2ec })); s.add(p);
+  const q = new THREE.Shape([[-60, -40], [60, -40], [60, -10], [-20, -10], [-20, 40], [-60, 40]].map(a => new THREE.Vector2(...a))); for (const [x, y, R] of [[-40, 22, 6], [42, -25, 6], [-40, -20, 9]]) q.holes.push(new THREE.Path().absarc(x, y, R, 0, 2 * Math.PI, false)); const o = new THREE.Mesh(new THREE.ExtrudeGeometry(q, { depth: 3, bevelEnabled: false, curveSegments: 40 }), new THREE.MeshLambertMaterial({ color: 0x35566b })); o.rotation.z = .3; s.add(o);
+  c.position.set(40, -130, 560); c.up.set(.05, 1, 0); c.lookAt(0, 0, 0); r.render(s, c); F = { im: shot(r.domElement, 1200, 1600, 2000), demo: true }; end(); $('ref').value = '297x210'; ownRef(); $('fl').value = 120; $('fw').value = 80; $('ft').value = 3; $('tol').value = .5; startCorn();
+} catch (e) { console.error(e); say('Das Beispiel braucht WebGL. Dein Browser stellt es gerade nicht bereit.'); } };
+for (const [b, ids] of [['setup', ['H', 'B', 'T']], ['flat', []]]) document.querySelector(`#s-home [data-go=${b}]`).addEventListener('click', () => { if (S.demo || F.demo) { ids.forEach(i => $(i).value = ''); $('D').value = store.get('D') || ''; S.demo = false; F = {}; } });
+}</script></body></html>
