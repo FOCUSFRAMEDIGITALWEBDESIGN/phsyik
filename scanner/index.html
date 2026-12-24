@@ -68,6 +68,8 @@ const store = { get(k) { try { return localStorage.getItem('scan-' + k); } catch
 const say = (t, el = 'msg') => { $(el).textContent = t || ''; $(el).hidden = !t; if (t && el === 'msg') $(el).scrollIntoView({ block: 'nearest' }); };
 let S = { bg: null, frames: [], w: 0, h: 0, diffs: [], masks: [], cur: 0, demo: false }, F = {}, model = null, back = 'dims', stream = null;
 const go = n => { say(''); for (const s of document.querySelectorAll('main>section')) s.hidden = s.id !== 's-' + n; $('hero').hidden = n !== 'home'; if (n !== 'cam') stopCam(); if (n === 'corn') drawCorn(); scrollTo(0, 0); };
+window.appBack = () => { // Zurück-Taste der Android-App
+  const c = document.querySelector('main>section:not([hidden])').id.slice(2), t = { setup: 'home', cam: 'setup', mask: 'setup', dims: 'mask', flat: 'home', corn: 'flat', cont: 'corn', res: back }[c]; if (t) go(t); return !!t; };
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
 for (const i of ['num', 'gap', 'dir', 'res', 'ref', 'rw', 'rh', 'D', 'ft', 'tol']) { const v = store.get(i); if (v) $(i).value = v; $(i).addEventListener('change', () => S.demo || F.demo || store.set(i, $(i).value)); }
 const ownRef = () => $('own').hidden = $('ref').value !== 'own'; $('ref').addEventListener('change', ownRef); ownRef();
@@ -84,7 +86,7 @@ async function startCam() {
   S = { bg: null, frames: [], diffs: [], masks: [], cur: 0, n: +$('num').value }; say('');
   try { ac = ac || new AudioContext(); ac.resume(); } catch {}
   try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } } }); }
-  catch (e) { say(e && e.name === 'NotFoundError' ? 'Keine Kamera gefunden. Du kannst Fotos aus der Galerie nehmen.' : 'Die Kamera ist hier nicht freigegeben. Öffne die Seite in Chrome und erlaube die Kamera, oder nimm Fotos aus der Galerie.'); return; }
+  catch (e) { say(e && e.name === 'NotFoundError' ? 'Keine Kamera gefunden. Du kannst Fotos aus der Galerie nehmen.' : window.AndroidScan ? 'Die Kamera ist nicht freigegeben. Erlaube sie in den Einstellungen unter Apps, CAD-Scanner, Berechtigungen.' : 'Die Kamera ist hier nicht freigegeben. Öffne die Seite in Chrome und erlaube die Kamera, oder nimm Fotos aus der Galerie.'); return; }
   go('cam'); $('vid').srcObject = stream; try { lock = await navigator.wakeLock.request('screen'); } catch {} camUi();
 }
 function camUi() {
@@ -216,10 +218,15 @@ function show(m, dims, note, part) {
 const dlp = window.claude && claude.use ? claude.use('downloads').catch(() => null) : null;
 async function save(name, data, type) {
   const st = t => $('s-res').hidden ? say(t) : $('dlS').textContent = t;
+  if (window.AndroidScan) { // Android-App: natives Speichern in Downloads
+    const b64 = await new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result.split(',')[1]); f.onerror = no; f.readAsDataURL(new Blob([data])); }), n = AndroidScan.save(name, b64, type);
+    if (!n) return st('Speichern hat nicht geklappt. Ist noch Speicherplatz frei?'); st(`${n} liegt jetzt in „Downloads“. `);
+    if (!$('s-res').hidden) { const b = document.createElement('button'); b.textContent = 'Datei teilen'; b.onclick = () => AndroidScan.share(); $('dlS').append(b); } return;
+  }
   if (dlp) { const d = await Promise.race([dlp, new Promise(r => setTimeout(r, 6000, null))]); if (!d) return st('Speichern geht in dieser Ansicht nicht. Öffne die Seite in Chrome.'); const n = /\.(dxf|obj)$/.test(name) ? name + '.txt' : name; try { await d.save({ filename: n, data }); st(n !== name ? `Gespeichert als ${n}. Bitte das .txt am Ende des Namens entfernen.` : `${n} gespeichert.`); } catch (e) { st(e && e.code === 'declined' ? 'Nicht gespeichert.' : 'Speichern hat hier nicht geklappt. Öffne die Seite in Chrome.'); } return; }
   const u = URL.createObjectURL(new Blob([data], { type })), a = Object.assign(document.createElement('a'), { href: u, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); st(`${name} wird heruntergeladen.`);
 }
-$('dl').onclick = e => { const k = e.target.dataset.f; if (!k) return; const { m, part } = model; save('scan.' + k, k === 'stl' ? Core.stl(m) : k === 'obj' ? Core.obj(m) : Core[k](part), { stl: 'model/stl', obj: 'text/plain', dxf: 'application/dxf', svg: 'image/svg+xml' }[k]); };
+$('dl').onclick = e => { const k = e.target.dataset.f; if (!k) return; const { m, part } = model; const t = new Date(), z = v => String(v).padStart(2, '0'); save(`scan-${t.getFullYear()}${z(t.getMonth() + 1)}${z(t.getDate())}-${z(t.getHours())}${z(t.getMinutes())}${z(t.getSeconds())}.${k}`, k === 'stl' ? Core.stl(m) : k === 'obj' ? Core.obj(m) : Core[k](part), { stl: 'model/stl', obj: 'model/obj', dxf: 'application/dxf', svg: 'image/svg+xml' }[k]); };
 $('resBack').onclick = () => go(back);
 $('disc').onclick = () => { const n = +$('num').value, p = (r, a) => [105 + r * Math.sin(a), 105 + r * Math.cos(a)].map(v => v.toFixed(2)); let s = '<circle cx="105" cy="105" r="95"/><path d="M100 105h10M105 100v10"/>', t = ''; for (let i = 0; i < n; i++) { const a = -2 * Math.PI * i / n; s += `<path d="M${p(95, a)}L${p(88, a)}"/>`; const q = p(83, a); t += `<text x="${q[0]}" y="${q[1]}" dy="1.5">${i + 1}</text>`; } save('winkelscheibe.svg', `<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="210mm" viewBox="0 0 210 210"><g fill="none" stroke="#999" stroke-width=".3">${s}</g><g font-family="sans-serif" font-size="5" text-anchor="middle" fill="#999">${t}</g></svg>`, 'image/svg+xml'); };
 
